@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Eye, Plus, ShieldCheck } from 'lucide-react';
 import { AdminStudioPage } from './components/AdminStudioPage';
 import { CustomOrderPage } from './components/CustomOrderPage';
 import { Footer } from './components/Footer';
@@ -12,6 +13,7 @@ import {
   deleteHoop,
   fetchHoops,
   getDemoSessionActive,
+  setDemoSessionActive,
   updateHoop,
 } from './lib/storage';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -140,8 +142,60 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleExitAdmin = async () => {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    } else {
+      setDemoSessionActive(false);
+    }
+    setIsSignedIn(false);
+    setUserEmail(null);
+    if (route === 'studio') navigate('home');
+    showToast('Switched to Visitor View');
+  };
+
   return (
     <div className="linen-bg flex min-h-screen flex-col text-[#2B2620]">
+      {isSignedIn && (
+        <div className="border-b border-white/10 bg-[#1F2E4D] px-4 py-2 text-[#FAF6F0]">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#E6C572]" />
+              <span>
+                <strong>Admin Mode</strong>
+                {userEmail ? ` · ${userEmail}` : ''}
+              </span>
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleOpenNewHoop}
+                className="cursor-pointer inline-flex items-center gap-1 rounded-full bg-[#C69C3A] px-3 py-1 font-semibold text-[#1F2E4D] transition hover:bg-[#D7AF52]"
+              >
+                <Plus className="h-3 w-3" />
+                Add Hoop Photo
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('studio')}
+                className="cursor-pointer rounded-full border border-white/25 px-3 py-1 font-medium text-white transition hover:bg-white/15"
+              >
+                Studio
+              </button>
+              <button
+                type="button"
+                onClick={handleExitAdmin}
+                className="cursor-pointer inline-flex items-center gap-1 rounded-full border border-white/25 px-3 py-1 font-medium text-[#E5E9F0] transition hover:bg-white/15"
+                title="Sign out to preview what public visitors see"
+              >
+                <Eye className="h-3 w-3" />
+                View as Visitor
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <Navbar
         currentRoute={route}
         onNavigate={navigate}

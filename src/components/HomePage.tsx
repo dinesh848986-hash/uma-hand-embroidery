@@ -52,7 +52,7 @@ export function HomePage({
         <div className="relative overflow-hidden rounded-[2rem] border border-[#EAE0D2] bg-[#F1E8DB] hoop-card-shadow">
           <div className="relative min-h-[460px] sm:min-h-[500px] lg:min-h-[540px] flex items-center">
             <img
-              src="/images/hero-embroidery.jpg"
+              src="/images/hero-embroidery.jpg?v=2"
               alt="Hand-embroidered blush roses and eucalyptus wooden hoop flat-lay"
               className="absolute inset-0 h-full w-full object-cover object-right"
             />

@@ -74,15 +74,18 @@ export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProp
           <button
             type="button"
             onClick={() => handleNav('studio')}
-            className={`cursor-pointer ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium transition-all ${
+            className={`cursor-pointer ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-all ${
               currentRoute === 'studio'
                 ? 'bg-[#1F2E4D] text-white'
-                : 'border border-[#1F2E4D]/20 bg-white/70 text-[#1F2E4D] hover:border-[#1F2E4D]/50 hover:bg-white'
+                : isOwnerSignedIn
+                  ? 'border border-[#2F4838]/30 bg-[#E9F0EB] text-[#2F4838]'
+                  : 'text-[#655C52] hover:bg-[#F1E8DB] hover:text-[#1F2E4D]'
             }`}
-            title="Private Artist Studio"
+            title={isOwnerSignedIn ? 'Open Artist Admin Studio' : 'Artist Admin Sign-In'}
+            aria-label={isOwnerSignedIn ? 'Open Artist Admin Studio' : 'Artist Admin Sign-In'}
           >
             <Lock className="h-3.5 w-3.5" />
-            <span>{isOwnerSignedIn ? 'Studio Open' : 'Studio'}</span>
+            <span>{isOwnerSignedIn ? 'Admin Studio' : 'Admin'}</span>
           </button>
         </nav>
 

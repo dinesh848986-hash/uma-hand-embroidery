@@ -11,7 +11,7 @@ import { fileToCompressedBlob, fileToCompressedDataUrl } from './imageUtils';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 const STORAGE_KEYS = {
-  hoops: 'uma_embroidery_hoops_v1',
+  hoops: 'uma_embroidery_hoops_v2',
   notes: 'uma_embroidery_encrypted_notes_v1',
   inquiries: 'uma_embroidery_inquiries_v1',
   demoSession: 'uma_embroidery_demo_studio_session_v1',
