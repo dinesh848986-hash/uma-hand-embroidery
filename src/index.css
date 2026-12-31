@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF6F0;
+  --color-cream-deep: #F1E8DB;
+  --color-linen: #FFFFFF;
+  --color-parchment: #EAE0D2;
+  --color-forest: #2F4838;
+  --color-forest-light: #3D5B47;
+  --color-rose: #C95A7A;
+  --color-rose-soft: #F7E8ED;
+  --color-navy: #1F2E4D;
+  --color-gold: #C69C3A;
+  --color-gold-soft: #F6EFE0;
+  --color-ink: #2B2620;
+  --color-ink-muted: #655C52;
+
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Subtle linen grain feel for cozy editorial backdrop */
+.linen-bg {
+  background-color: #FAF6F0;
+  background-image:
+    radial-gradient(rgba(198, 156, 58, 0.055) 1px, transparent 0),
+    radial-gradient(rgba(47, 72, 56, 0.035) 1px, transparent 0);
+  background-size: 36px 36px;
+  background-position: 0 0, 18px 18px;
+}
+
+/* Delicate hand-stitched divider border */
+.stitch-border {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(198, 156, 58, 0.55) 0px,
+    rgba(198, 156, 58, 0.55) 8px,
+    transparent 8px,
+    transparent 14px
+  );
+  height: 1.5px;
+}
+
+.stitch-border-subtle {
+  border-style: dashed;
+  border-color: rgba(198, 156, 58, 0.38);
+}
+
+/* Soft warm card elevation */
+.hoop-card-shadow {
+  box-shadow:
+    0 2px 10px rgba(43, 38, 32, 0.04),
+    0 12px 30px rgba(43, 38, 32, 0.05);
+}
+
+.hoop-card-shadow-hover {
+  box-shadow:
+    0 8px 24px rgba(43, 38, 32, 0.08),
+    0 18px 42px rgba(47, 72, 56, 0.08);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FAF6F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #D9CCBA;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C69C3A;
+}
+
+/* Cozy modal fade-up animation */
+@keyframes fadeUpSoft {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpSoft 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+

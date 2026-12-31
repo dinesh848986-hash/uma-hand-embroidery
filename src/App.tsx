@@ -1,0 +1,227 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AdminStudioPage } from './components/AdminStudioPage';
+import { CustomOrderPage } from './components/CustomOrderPage';
+import { Footer } from './components/Footer';
+import { GalleryPage } from './components/GalleryPage';
+import { HomePage } from './components/HomePage';
+import { HoopDetailModal } from './components/HoopDetailModal';
+import { HoopFormModal } from './components/HoopFormModal';
+import { Navbar } from './components/Navbar';
+import {
+  createHoop,
+  deleteHoop,
+  fetchHoops,
+  getDemoSessionActive,
+  updateHoop,
+} from './lib/storage';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
+import type { AppRoute, Hoop, HoopInput, HoopStatus } from './types';
+
+function routeFromHash(): AppRoute {
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (hash === 'gallery') return 'gallery';
+  if (hash === 'order' || hash === 'custom-order' || hash === 'contact') return 'order';
+  if (hash === 'studio' || hash === 'admin') return 'studio';
+  return 'home';
+}
+
+export function App() {
+  const [route, setRoute] = useState<AppRoute>(() => routeFromHash());
+  const [hoops, setHoops] = useState<Hoop[]>([]);
+  const [loadingHoops, setLoadingHoops] = useState(true);
+
+  const [selectedHoop, setSelectedHoop] = useState<Hoop | null>(null);
+  const [inspiredByHoop, setInspiredByHoop] = useState<Hoop | null>(null);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingHoop, setEditingHoop] = useState<Hoop | null>(null);
+
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((current) => (current === msg ? null : current));
+    }, 3200);
+  }, []);
+
+  const navigate = useCallback((nextRoute: AppRoute) => {
+    setRoute(nextRoute);
+    const targetHash = nextRoute === 'home' ? '#/' : `#/${nextRoute}`;
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => setRoute(routeFromHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Load initial hoops
+  const refreshHoops = useCallback(async () => {
+    try {
+      const data = await fetchHoops();
+      setHoops(data);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to load hoops.');
+    } finally {
+      setLoadingHoops(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    refreshHoops();
+  }, [refreshHoops]);
+
+  // Auth listener (Supabase or Local Preview session)
+  useEffect(() => {
+    if (isSupabaseConfigured && supabase) {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session?.user) {
+          setIsSignedIn(true);
+          setUserEmail(data.session.user.email ?? null);
+        }
+      });
+      const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+        setIsSignedIn(Boolean(session?.user));
+        setUserEmail(session?.user?.email ?? null);
+      });
+      return () => sub.subscription.unsubscribe();
+    }
+
+    if (getDemoSessionActive()) {
+      setIsSignedIn(true);
+      setUserEmail('Preview Artist Mode');
+    }
+  }, []);
+
+  const handleOpenNewHoop = () => {
+    setEditingHoop(null);
+    setFormOpen(true);
+  };
+
+  const handleEditHoop = (hoop: Hoop) => {
+    setEditingHoop(hoop);
+    setFormOpen(true);
+  };
+
+  const handleSaveHoop = async (input: HoopInput, id?: string) => {
+    if (id) {
+      const updated = await updateHoop(id, input);
+      setHoops((prev) => prev.map((h) => (h.id === id ? updated : h)));
+      showToast(`Saved "${updated.title}"`);
+    } else {
+      const created = await createHoop(input);
+      setHoops((prev) => [created, ...prev]);
+      showToast(`Published "${created.title}"`);
+    }
+  };
+
+  const handleDeleteHoop = async (id: string) => {
+    await deleteHoop(id);
+    setHoops((prev) => prev.filter((h) => h.id !== id));
+    showToast('Hoop removed from studio');
+  };
+
+  const handleMoveStatus = async (hoop: Hoop, nextStatus: HoopStatus) => {
+    const updated = await updateHoop(hoop.id, { status: nextStatus });
+    setHoops((prev) => prev.map((h) => (h.id === hoop.id ? updated : h)));
+    showToast(`Moved "${hoop.title}" to ${nextStatus}`);
+  };
+
+  const handleRequestSimilar = (hoop: Hoop) => {
+    setInspiredByHoop(hoop);
+    navigate('order');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="linen-bg flex min-h-screen flex-col text-[#2B2620]">
+      <Navbar
+        currentRoute={route}
+        onNavigate={navigate}
+        isOwnerSignedIn={isSignedIn}
+      />
+
+      <main className="flex-1">
+        {loadingHoops ? (
+          <div className="mx-auto flex max-w-6xl items-center justify-center px-4 py-28">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <div className="h-9 w-9 animate-spin rounded-full border-3 border-[#EAE0D2] border-t-[#C69C3A]" />
+              <p className="font-serif text-lg text-[#1F2E4D]">
+                Unfolding the linen…
+              </p>
+            </div>
+          </div>
+        ) : route === 'home' ? (
+          <HomePage
+            hoops={hoops}
+            onNavigate={navigate}
+            onSelectHoop={setSelectedHoop}
+            onEditHoop={isSignedIn ? handleEditHoop : undefined}
+          />
+        ) : route === 'gallery' ? (
+          <GalleryPage
+            hoops={hoops}
+            isOwnerSignedIn={isSignedIn}
+            onSelectHoop={setSelectedHoop}
+            onOpenNewHoop={handleOpenNewHoop}
+            onEditHoop={handleEditHoop}
+          />
+        ) : route === 'order' ? (
+          <CustomOrderPage
+            inspiredByHoop={inspiredByHoop}
+            onClearInspired={() => setInspiredByHoop(null)}
+          />
+        ) : (
+          <AdminStudioPage
+            hoops={hoops}
+            isSignedIn={isSignedIn}
+            userEmail={userEmail}
+            onAuthChange={(signedIn, email) => {
+              setIsSignedIn(signedIn);
+              setUserEmail(email);
+            }}
+            onOpenNewHoop={handleOpenNewHoop}
+            onEditHoop={handleEditHoop}
+            onMoveHoopStatus={handleMoveStatus}
+          />
+        )}
+      </main>
+
+      <Footer onNavigate={navigate} />
+
+      <HoopDetailModal
+        hoop={selectedHoop}
+        onClose={() => setSelectedHoop(null)}
+        onEdit={isSignedIn ? handleEditHoop : undefined}
+        onRequestSimilar={handleRequestSimilar}
+      />
+
+      <HoopFormModal
+        open={formOpen}
+        editingHoop={editingHoop}
+        onClose={() => setFormOpen(false)}
+        onSave={handleSaveHoop}
+        onDelete={handleDeleteHoop}
+      />
+
+      {toast && (
+        <div
+          role="status"
+          className="animate-fade-up fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#C69C3A]/35 bg-[#1F2E4D] px-5 py-2.5 text-xs font-semibold text-[#FAF6F0] shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
+
