@@ -1,24 +1,47 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const rawUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const rawKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+function cleanEnv(value: string | undefined): string {
+  if (!value) return '';
+  return value.trim().replace(/^["']+|["']+$/g, '').trim();
+}
 
-export const isSupabaseConfigured = Boolean(
-  rawUrl &&
-    rawKey &&
-    rawUrl.startsWith('http') &&
-    !rawUrl.includes('your-project-ref') &&
-    !rawKey.includes('your-supabase-anon-key'),
-);
+const rawUrl = cleanEnv(import.meta.env.VITE_SUPABASE_URL as string | undefined);
+const rawKey = cleanEnv(import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
 
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(rawUrl!, rawKey!, {
+function isValidSupabaseUrl(url: string): boolean {
+  if (!url || url.includes('your-project-ref')) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+function createSafeSupabaseClient(): SupabaseClient | null {
+  if (
+    !rawKey ||
+    rawKey.includes('your-supabase-anon-key') ||
+    !isValidSupabaseUrl(rawUrl)
+  ) {
+    return null;
+  }
+
+  try {
+    return createClient(rawUrl, rawKey, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
       },
-    })
-  : null;
+    });
+  } catch (err) {
+    console.error('Supabase initialization failed; falling back to preview mode:', err);
+    return null;
+  }
+}
+
+export const supabase: SupabaseClient | null = createSafeSupabaseClient();
+export const isSupabaseConfigured = Boolean(supabase);
 
 export const INSTAGRAM_HANDLE =
   (import.meta.env.VITE_INSTAGRAM_HANDLE as string | undefined)?.replace(/^@/, '') ||
