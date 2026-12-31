@@ -21,7 +21,11 @@ import {
   setDemoSessionActive,
   updateInquiryStatus,
 } from '../lib/storage';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  getSupabaseConfigStatus,
+  isSupabaseConfigured,
+  supabase,
+} from '../lib/supabase';
 import {
   HOOP_STATUSES,
   type CustomInquiry,
@@ -224,10 +228,29 @@ export function AdminStudioPage({
                   Local Gift Preview Mode
                 </p>
                 <p className="mt-1">
-                  Supabase keys aren’t configured yet in <code>.env.local</code>. You can
-                  explore the full Studio — including photo uploads, project tracker, and
-                  real Web Crypto E2EE vault encryption — right in this browser.
+                  Supabase keys aren’t configured yet for this build. You can explore the
+                  full Studio — including photo uploads, project tracker, and real Web
+                  Crypto E2EE vault encryption — right in this browser.
                 </p>
+                {(() => {
+                  const status = getSupabaseConfigStatus();
+                  return (
+                    <ul className="mt-2.5 space-y-0.5 rounded-xl bg-white/70 px-3 py-2 text-[11px] text-[#4F473E]">
+                      <li>
+                        Supabase URL found:{' '}
+                        <strong>{status.hasUrl ? 'Yes' : 'No (missing)'}</strong>
+                      </li>
+                      <li>
+                        URL format valid (https://):{' '}
+                        <strong>{status.hasValidUrl ? 'Yes' : 'No'}</strong>
+                      </li>
+                      <li>
+                        Supabase Key found:{' '}
+                        <strong>{status.hasKey ? 'Yes' : 'No (missing)'}</strong>
+                      </li>
+                    </ul>
+                  );
+                })()}
               </div>
               <button
                 type="button"

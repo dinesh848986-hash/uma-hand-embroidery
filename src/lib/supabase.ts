@@ -52,6 +52,13 @@ function createSafeSupabaseClient(): SupabaseClient | null {
 export const supabase: SupabaseClient | null = createSafeSupabaseClient();
 export const isSupabaseConfigured = Boolean(supabase);
 
+export function getSupabaseConfigStatus() {
+  const hasUrl = Boolean(rawUrl);
+  const hasValidUrl = isValidSupabaseUrl(rawUrl);
+  const hasKey = Boolean(rawKey && !rawKey.includes('your-supabase-anon-key'));
+  return { hasUrl, hasValidUrl, hasKey };
+}
+
 export const INSTAGRAM_HANDLE =
   (import.meta.env.VITE_INSTAGRAM_HANDLE as string | undefined)?.replace(/^@/, '') ||
   'uma_hand_embroidery1628';
