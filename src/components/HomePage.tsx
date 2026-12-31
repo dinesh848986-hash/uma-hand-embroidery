@@ -15,19 +15,22 @@ const STEPS = [
     step: '01',
     title: 'Share Your Story',
     text: 'Tell Uma the occasion, favorite floral or lotus motifs, hoop size, and thread palette.',
-    accent: 'text-[#C95A7A] bg-[#F7E8ED]',
+    accent: 'text-white bg-[#C95A7A]',
+    card: 'border-t-4 border-t-[#C95A7A] bg-gradient-to-b from-[#FDF5F8] to-white',
   },
   {
     step: '02',
     title: 'Stitched by Hand',
     text: 'Every petal, French knot, and golden outline is slowly traced and hand-embroidered onto natural linen.',
-    accent: 'text-[#1F2E4D] bg-[#EEF1F6]',
+    accent: 'text-white bg-[#1F2E4D]',
+    card: 'border-t-4 border-t-[#1F2E4D] bg-gradient-to-b from-[#F4F6FA] to-white',
   },
   {
     step: '03',
     title: 'Wrapped to Gift',
     text: 'Neatly finished at the back, framed in a warm wooden hoop, and ready to hang or gift with love.',
-    accent: 'text-[#2F4838] bg-[#E9F0EB]',
+    accent: 'text-white bg-[#2F4838]',
+    card: 'border-t-4 border-t-[#2F4838] bg-gradient-to-b from-[#F2F7F4] to-white',
   },
 ];
 
@@ -67,7 +70,7 @@ export function HomePage({
             />
 
             <div className="relative z-10 max-w-xl px-6 py-12 sm:px-12 sm:py-16 lg:px-14">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C69C3A]/35 bg-white/85 px-3.5 py-1.5 text-xs font-medium tracking-wide text-[#8E6B1E] backdrop-blur-xs">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#C95A7A]/30 bg-gradient-to-r from-[#F9E8EE] via-[#FFF9EE] to-[#E8F1EC] px-4 py-1.5 text-xs font-semibold tracking-wide text-[#8E3C56] shadow-2xs">
                 <Sparkles className="h-3.5 w-3.5 text-[#C69C3A]" />
                 Handcrafted Hoop Art Studio
               </div>
@@ -108,34 +111,34 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Delicate craft promises strip */}
+      {/* Colorful craft promises strip */}
       <section className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
-        <div className="grid grid-cols-1 gap-3 rounded-3xl border border-[#EAE0D2] bg-white/85 px-6 py-5 sm:grid-cols-3 sm:divide-x sm:divide-[#EAE0D2]">
-          <div className="flex items-center gap-3 sm:pr-4">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E9F0EB] text-[#2F4838]">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-[#2F4838]/15 bg-gradient-to-br from-[#E6F1EA] to-[#F6FAF7] px-5 py-4 shadow-2xs">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2F4838] text-[#FAF6F0] shadow-xs">
               <Sprout className="h-4.5 w-4.5" />
             </span>
             <div>
               <p className="text-sm font-semibold text-[#1F2E4D]">Natural Linen &amp; Cotton</p>
-              <p className="text-xs text-[#655C52]">Warm beechwood &amp; bamboo hoops</p>
+              <p className="text-xs text-[#4F5D54]">Warm beechwood &amp; bamboo hoops</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 sm:px-5">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F7E8ED] text-[#C95A7A]">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-[#C95A7A]/20 bg-gradient-to-br from-[#F9E6ED] to-[#FDF5F8] px-5 py-4 shadow-2xs">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#C95A7A] text-white shadow-xs">
               <Heart className="h-4.5 w-4.5" />
             </span>
             <div>
               <p className="text-sm font-semibold text-[#1F2E4D]">100% Hand-Stitched</p>
-              <p className="text-xs text-[#655C52]">Every French knot &amp; petal by hand</p>
+              <p className="text-xs text-[#70505C]">Every French knot &amp; petal by hand</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 sm:pl-5">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F6EFE0] text-[#8E6B1E]">
+          <div className="flex items-center gap-3.5 rounded-2xl border border-[#C69C3A]/25 bg-gradient-to-br from-[#F8EFDB] to-[#FCF8EE] px-5 py-4 shadow-2xs">
+            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#C69C3A] text-[#1F2E4D] shadow-xs">
               <Gift className="h-4.5 w-4.5" />
             </span>
             <div>
               <p className="text-sm font-semibold text-[#1F2E4D]">Custom Gift Keepsakes</p>
-              <p className="text-xs text-[#655C52]">Tailored colors, dates &amp; florals</p>
+              <p className="text-xs text-[#6B5A32]">Tailored colors, dates &amp; florals</p>
             </div>
           </div>
         </div>
@@ -198,7 +201,7 @@ export function HomePage({
           {STEPS.map((item) => (
             <div
               key={item.step}
-              className="rounded-3xl border border-[#EAE0D2] bg-white p-6 hoop-card-shadow"
+              className={`rounded-3xl border border-[#EAE0D2] p-6 hoop-card-shadow ${item.card}`}
             >
               <span
                 className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${item.accent}`}

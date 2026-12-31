@@ -1,7 +1,6 @@
 import { Heart, Instagram, Lock, MessageCircle } from 'lucide-react';
 import { buildWhatsAppUrl, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/supabase';
 import type { AppRoute } from '../types';
-import { BrandMark } from './BrandMark';
 
 interface FooterProps {
   onNavigate: (route: AppRoute) => void;
@@ -14,44 +13,57 @@ export function Footer({ onNavigate }: FooterProps) {
   };
 
   return (
-    <footer className="mt-16 border-t border-[#EAE0D2] bg-[#F5EFE6]">
+    <footer className="mt-16 border-t-4 border-[#C69C3A] bg-[#2F4838] text-[#FAF6F0]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 md:grid-cols-3 md:items-start">
           <div>
-            <BrandMark compact />
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#655C52]">
+            <div className="inline-flex flex-col leading-none">
+              <div className="flex items-baseline gap-1.5">
+                <span className="font-serif italic text-[28px] font-semibold tracking-[-0.02em] text-[#FAF6F0]">
+                  Uma
+                </span>
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E684A0]" aria-hidden="true" />
+              </div>
+              <div className="mt-1 flex items-center gap-2">
+                <span className="h-px w-4 bg-[#E6C572]" aria-hidden="true" />
+                <span className="text-[9px] font-medium uppercase tracking-[0.26em] text-[#D7E2DA]">
+                  Hand Embroidery
+                </span>
+              </div>
+            </div>
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#D7E2DA]">
               Hand-stitched floral, lotus, and keepsake embroidery hoops made slowly with
               natural linen, cotton floss, patience, and warmth.
             </p>
           </div>
 
           <div className="flex flex-col gap-2 text-sm">
-            <h3 className="font-serif text-base font-semibold text-[#1F2E4D]">Explore</h3>
+            <h3 className="font-serif text-base font-semibold text-[#E6C572]">Explore</h3>
             <button
               type="button"
               onClick={() => handleNav('home')}
-              className="cursor-pointer w-fit text-[#655C52] transition-colors hover:text-[#2F4838]"
+              className="cursor-pointer w-fit text-[#E6EFE9] transition-colors hover:text-[#E6C572]"
             >
               Home
             </button>
             <button
               type="button"
               onClick={() => handleNav('gallery')}
-              className="cursor-pointer w-fit text-[#655C52] transition-colors hover:text-[#2F4838]"
+              className="cursor-pointer w-fit text-[#E6EFE9] transition-colors hover:text-[#E6C572]"
             >
               Hoop Gallery &amp; Reels
             </button>
             <button
               type="button"
               onClick={() => handleNav('order')}
-              className="cursor-pointer w-fit text-[#655C52] transition-colors hover:text-[#2F4838]"
+              className="cursor-pointer w-fit text-[#E6EFE9] transition-colors hover:text-[#E6C572]"
             >
               Request a Custom Hoop
             </button>
             <button
               type="button"
               onClick={() => handleNav('studio')}
-              className="cursor-pointer inline-flex w-fit items-center gap-1.5 text-[#655C52] transition-colors hover:text-[#1F2E4D]"
+              className="cursor-pointer inline-flex w-fit items-center gap-1.5 text-[#BFD0C4] transition-colors hover:text-[#E6C572]"
             >
               <Lock className="h-3.5 w-3.5" />
               Artist Studio (Private)
@@ -59,7 +71,7 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
 
           <div>
-            <h3 className="font-serif text-base font-semibold text-[#1F2E4D]">
+            <h3 className="font-serif text-base font-semibold text-[#E6C572]">
               Connect &amp; Custom Orders
             </h3>
             <div className="mt-3 flex flex-wrap gap-2.5">
@@ -67,7 +79,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#C95A7A]/35 bg-white px-4 py-2 text-sm font-medium text-[#C95A7A] transition-colors hover:bg-[#F7E8ED]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#C95A7A] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#B44A69]"
               >
                 <Instagram className="h-4 w-4" />@{INSTAGRAM_HANDLE}
               </a>
@@ -77,7 +89,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-[#2F4838]/30 bg-white px-4 py-2 text-sm font-medium text-[#2F4838] transition-colors hover:bg-[#2F4838] hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-[#E6C572]/50 bg-white/10 px-4 py-2 text-sm font-medium text-[#FAF6F0] transition-colors hover:bg-[#C69C3A] hover:text-[#1F2E4D]"
               >
                 <MessageCircle className="h-4 w-4" />
                 WhatsApp
@@ -86,11 +98,11 @@ export function Footer({ onNavigate }: FooterProps) {
           </div>
         </div>
 
-        <div className="stitch-border my-8 opacity-60" aria-hidden="true" />
+        <div className="stitch-border my-8 opacity-75" aria-hidden="true" />
 
-        <div className="flex flex-col items-center justify-between gap-2 text-xs text-[#655C52] sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-2 text-xs text-[#D7E2DA] sm:flex-row">
           <p className="inline-flex items-center gap-1">
-            Crafted with <Heart className="h-3.5 w-3.5 fill-[#C95A7A] text-[#C95A7A]" /> as a
+            Crafted with <Heart className="h-3.5 w-3.5 fill-[#E684A0] text-[#E684A0]" /> as a
             gift for Uma Hand Embroidery
           </p>
           <p>© {new Date().getFullYear()} @{INSTAGRAM_HANDLE}</p>

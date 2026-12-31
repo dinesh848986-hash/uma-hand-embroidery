@@ -16,12 +16,29 @@ const STATUS_BADGE: Record<HoopStatus, string> = {
   'Ready / Posted': 'bg-[#E9F0EB] text-[#2F4838]',
 };
 
+const CATEGORY_STYLE: Record<Hoop['category'], { pill: string; bar: string }> = {
+  Floral: {
+    pill: 'bg-[#F8E5EC] text-[#A83E5F]',
+    bar: 'bg-[#C95A7A]',
+  },
+  'Lotus & Traditional': {
+    pill: 'bg-[#E8ECF4] text-[#1F2E4D]',
+    bar: 'bg-[#C69C3A]',
+  },
+  'Custom Gifts': {
+    pill: 'bg-[#E5EFE8] text-[#2F4838]',
+    bar: 'bg-[#2F4838]',
+  },
+};
+
 export function HoopCard({ hoop, onSelect, onEdit, showStatus = false }: HoopCardProps) {
   const swatches = parseThreadColors(hoop.colors_used).slice(0, 4);
   const hasReel = Boolean(hoop.instagram_reel_url?.trim());
+  const catStyle = CATEGORY_STYLE[hoop.category];
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#EAE0D2]/90 bg-white transition-all duration-300 hover:border-[#D9CBB6] hover:shadow-[0_12px_32px_rgba(43,38,32,0.08)]">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#EAE0D2]/90 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D9CBB6] hover:shadow-[0_14px_34px_rgba(43,38,32,0.1)]">
+      <div className={`h-1 w-full ${catStyle.bar} opacity-80`} aria-hidden="true" />
       <button
         type="button"
         onClick={() => onSelect(hoop)}
@@ -64,7 +81,7 @@ export function HoopCard({ hoop, onSelect, onEdit, showStatus = false }: HoopCar
 
       <div className="flex flex-1 flex-col px-4 py-4 sm:px-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-[#8E6B1E]">
+          <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.04em] uppercase ${catStyle.pill}`}>
             {hoop.category}
           </span>
           {showStatus && (

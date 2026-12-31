@@ -13,6 +13,20 @@ interface GalleryPageProps {
 
 type FilterValue = 'All' | HoopCategory;
 
+const ACTIVE_FILTER_STYLE: Record<FilterValue, string> = {
+  All: 'bg-[#1F2E4D] text-[#FAF6F0] shadow-sm',
+  Floral: 'bg-[#C95A7A] text-white shadow-sm',
+  'Lotus & Traditional': 'bg-[#C69C3A] text-[#1F2E4D] shadow-sm',
+  'Custom Gifts': 'bg-[#2F4838] text-[#FAF6F0] shadow-sm',
+};
+
+const INACTIVE_FILTER_STYLE: Record<FilterValue, string> = {
+  All: 'bg-[#EEF1F6] text-[#1F2E4D] hover:bg-[#E1E7F0]',
+  Floral: 'bg-[#F8E7ED] text-[#A83E5F] hover:bg-[#F3D8E2]',
+  'Lotus & Traditional': 'bg-[#F7EFE0] text-[#8E6B1E] hover:bg-[#EFE2C8]',
+  'Custom Gifts': 'bg-[#E7F0EA] text-[#2F4838] hover:bg-[#D8E7DD]',
+};
+
 export function GalleryPage({
   hoops,
   isOwnerSignedIn,
@@ -94,15 +108,13 @@ export function GalleryPage({
                 type="button"
                 onClick={() => setActiveFilter(filter)}
                 className={`cursor-pointer inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                  active
-                    ? 'bg-[#2F4838] text-[#FAF6F0] shadow-xs'
-                    : 'bg-[#FAF6F0] text-[#2B2620] hover:bg-[#F1E8DB]'
+                  active ? ACTIVE_FILTER_STYLE[filter] : INACTIVE_FILTER_STYLE[filter]
                 }`}
               >
                 <span>{filter}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
-                    active ? 'bg-white/20 text-white' : 'bg-[#EAE0D2]/80 text-[#655C52]'
+                    active ? 'bg-black/15 text-current' : 'bg-white/75 text-current'
                   }`}
                 >
                   {counts[filter]}
