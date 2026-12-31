@@ -5,8 +5,17 @@ function cleanEnv(value: string | undefined): string {
   return value.trim().replace(/^["']+|["']+$/g, '').trim();
 }
 
-const rawUrl = cleanEnv(import.meta.env.VITE_SUPABASE_URL as string | undefined);
-const rawKey = cleanEnv(import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
+const rawUrl = cleanEnv(
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) ||
+    (import.meta.env.NEXT_PUBLIC_SUPABASE_URL as string | undefined),
+).replace(/\/+$/, '');
+
+const rawKey = cleanEnv(
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+    (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) ||
+    (import.meta.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY as string | undefined) ||
+    (import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string | undefined),
+);
 
 function isValidSupabaseUrl(url: string): boolean {
   if (!url || url.includes('your-project-ref')) return false;
