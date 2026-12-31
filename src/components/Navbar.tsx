@@ -71,22 +71,21 @@ export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProp
             <span className="lg:hidden">Instagram</span>
           </a>
 
-          <button
-            type="button"
-            onClick={() => handleNav('studio')}
-            className={`cursor-pointer ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium transition-all ${
-              currentRoute === 'studio'
-                ? 'bg-[#1F2E4D] text-white'
-                : isOwnerSignedIn
-                  ? 'border border-[#2F4838]/30 bg-[#E9F0EB] text-[#2F4838]'
-                  : 'text-[#655C52] hover:bg-[#F1E8DB] hover:text-[#1F2E4D]'
-            }`}
-            title={isOwnerSignedIn ? 'Open Artist Admin Studio' : 'Artist Admin Sign-In'}
-            aria-label={isOwnerSignedIn ? 'Open Artist Admin Studio' : 'Artist Admin Sign-In'}
-          >
-            <Lock className="h-3.5 w-3.5" />
-            <span>{isOwnerSignedIn ? 'Admin Studio' : 'Admin'}</span>
-          </button>
+          {isOwnerSignedIn && (
+            <button
+              type="button"
+              onClick={() => handleNav('studio')}
+              className={`cursor-pointer ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
+                currentRoute === 'studio'
+                  ? 'bg-[#1F2E4D] text-white'
+                  : 'border border-[#2F4838]/30 bg-[#E9F0EB] text-[#2F4838]'
+              }`}
+              title="Open Artist Admin Studio"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              <span>Admin Studio</span>
+            </button>
+          )}
         </nav>
 
         {/* Mobile actions */}
@@ -133,25 +132,25 @@ export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProp
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={() => handleNav('studio')}
-              className={`cursor-pointer mt-1 flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-base font-medium transition-colors ${
-                currentRoute === 'studio'
-                  ? 'bg-[#1F2E4D] text-white'
-                  : 'border border-[#1F2E4D]/20 bg-white text-[#1F2E4D]'
-              }`}
-            >
-              <span className="inline-flex items-center gap-2">
-                <Lock className="h-4 w-4" />
-                Private Artist Studio
-              </span>
-              {isOwnerSignedIn && (
+            {isOwnerSignedIn && (
+              <button
+                type="button"
+                onClick={() => handleNav('studio')}
+                className={`cursor-pointer mt-1 flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-base font-medium transition-colors ${
+                  currentRoute === 'studio'
+                    ? 'bg-[#1F2E4D] text-white'
+                    : 'border border-[#1F2E4D]/20 bg-white text-[#1F2E4D]'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Lock className="h-4 w-4" />
+                  Admin Studio
+                </span>
                 <span className="rounded-full bg-[#C69C3A]/20 px-2.5 py-0.5 text-xs font-semibold text-[#C69C3A]">
                   Signed in
                 </span>
-              )}
-            </button>
+              </button>
+            )}
             <a
               href={INSTAGRAM_URL}
               target="_blank"
