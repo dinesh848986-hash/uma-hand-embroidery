@@ -174,12 +174,13 @@ create table if not exists public.custom_inquiries (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   contact_info text not null default '',
+  delivery_address text not null default '',
   occasion text not null default 'Custom Gift',
   preferred_colors text not null default '',
   hoop_size text not null default '6-inch wooden hoop',
   message text not null,
   status text not null default 'New'
-    check (status in ('New', 'Replied', 'Booked', 'Archived')),
+    check (status in ('New', 'In Progress', 'Completed')),
   created_at timestamptz not null default now()
 );
 
@@ -257,5 +258,21 @@ create policy "Only studio owner can delete hoop photos"
 --
 -- Tip: Disable public signups under Authentication -> Providers -> Email
 -- if this site is strictly for one artist!
+--
+-- UPGRADING AN EXISTING DATABASE?
+-- Run these lines in SQL Editor to add delivery_address and new order statuses:
+--
+--   alter table public.custom_inquiries
+--     add column if not exists delivery_address text not null default '';
+--
+--   alter table public.custom_inquiries
+--     drop constraint if exists custom_inquiries_status_check;
+--
+--   update public.custom_inquiries set status = 'In Progress' where status in ('Replied', 'Booked');
+--   update public.custom_inquiries set status = 'Completed' where status = 'Archived';
+--
+--   alter table public.custom_inquiries
+--     add constraint custom_inquiries_status_check
+--     check (status in ('New', 'In Progress', 'Completed'));
 -- =============================================================================
 

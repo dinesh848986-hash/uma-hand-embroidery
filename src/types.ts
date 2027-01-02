@@ -2,9 +2,9 @@ export type HoopCategory = 'Floral' | 'Lotus & Traditional' | 'Custom Gifts';
 
 export type HoopStatus = 'Idea' | 'Tracing' | 'Stitching' | 'Ready / Posted';
 
-export type InquiryStatus = 'New' | 'Replied' | 'Booked' | 'Archived';
+export type InquiryStatus = 'New' | 'In Progress' | 'Completed';
 
-export type AppRoute = 'home' | 'gallery' | 'order' | 'studio';
+export type AppRoute = 'home' | 'gallery' | 'order' | 'admin';
 
 export interface Hoop {
   id: string;
@@ -63,6 +63,7 @@ export interface CustomInquiry {
   id: string;
   name: string;
   contact_info: string;
+  delivery_address: string;
   occasion: string;
   preferred_colors: string;
   hoop_size: string;
@@ -74,11 +75,18 @@ export interface CustomInquiry {
 export interface CustomInquiryInput {
   name: string;
   contact_info: string;
+  delivery_address: string;
   occasion: string;
   preferred_colors: string;
   hoop_size: string;
   message: string;
 }
+
+export const INQUIRY_STATUSES: InquiryStatus[] = [
+  'New',
+  'In Progress',
+  'Completed',
+];
 
 export const HOOP_CATEGORIES: HoopCategory[] = [
   'Floral',

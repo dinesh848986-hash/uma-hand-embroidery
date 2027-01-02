@@ -37,6 +37,7 @@ export function CustomOrderPage({
 }: CustomOrderPageProps) {
   const [name, setName] = useState('');
   const [contactInfo, setContactInfo] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [occasion, setOccasion] = useState(OCCASIONS[0]);
   const [hoopSize, setHoopSize] = useState('6-inch wooden hoop');
   const [selectedColors, setSelectedColors] = useState<string[]>([
@@ -85,16 +86,18 @@ export function CustomOrderPage({
       await submitCustomInquiry({
         name,
         contact_info: contactInfo,
+        delivery_address: deliveryAddress,
         occasion,
         preferred_colors: combinedColors || 'Artist recommendation',
         hoop_size: hoopSize,
         message,
       });
 
-      const summaryText = `Hi Uma! I'm ${name.trim()} and I'd love a custom embroidery hoop.\n• Occasion: ${occasion}\n• Hoop size: ${hoopSize}\n• Colors: ${combinedColors || 'Open to suggestions'}\n• Contact: ${contactInfo.trim() || 'Will reply here'}\n• Idea: ${message.trim()}`;
+      const summaryText = `Hi Uma! I'm ${name.trim()} and I'd love a custom embroidery hoop.\n• Occasion: ${occasion}\n• Hoop size: ${hoopSize}\n• Colors: ${combinedColors || 'Open to suggestions'}\n• Phone/WhatsApp: ${contactInfo.trim() || 'Will reply here'}${deliveryAddress.trim() ? `\n• Delivery Address: ${deliveryAddress.trim()}` : ''}\n• Idea: ${message.trim()}`;
       setSubmittedSummary(summaryText);
       setName('');
       setContactInfo('');
+      setDeliveryAddress('');
       setMessage('');
       setExtraColors('');
       onClearInspired?.();
@@ -219,17 +222,34 @@ export function CustomOrderPage({
                     htmlFor="order-contact"
                     className="block text-xs font-semibold uppercase tracking-wider text-[#655C52]"
                   >
-                    Instagram / Phone / Email
+                    Phone / WhatsApp
                   </label>
                   <input
                     id="order-contact"
                     type="text"
                     value={contactInfo}
                     onChange={(e) => setContactInfo(e.target.value)}
-                    placeholder="@yourhandle or number"
+                    placeholder="+91 98765 43210 or @handle"
                     className="mt-1.5 w-full rounded-2xl border border-[#EAE0D2] bg-[#FAF6F0] px-4 py-3 text-sm text-[#2B2620] placeholder:text-[#988F83] focus:border-[#C69C3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C69C3A]/20"
                   />
                 </div>
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="order-address"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#655C52]"
+                >
+                  Delivery Address
+                </label>
+                <textarea
+                  id="order-address"
+                  rows={2}
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="House / flat no., street, city, state & PIN code"
+                  className="mt-1.5 w-full rounded-2xl border border-[#EAE0D2] bg-[#FAF6F0] px-4 py-2.5 text-sm leading-relaxed text-[#2B2620] placeholder:text-[#988F83] focus:border-[#C69C3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C69C3A]/20"
+                />
               </div>
 
               <div className="mt-5 grid gap-5 sm:grid-cols-2">

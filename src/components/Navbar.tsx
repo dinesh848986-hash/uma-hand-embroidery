@@ -74,16 +74,16 @@ export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProp
           {isOwnerSignedIn && (
             <button
               type="button"
-              onClick={() => handleNav('studio')}
+              onClick={() => handleNav('admin')}
               className={`cursor-pointer ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
-                currentRoute === 'studio'
+                currentRoute === 'admin'
                   ? 'bg-[#1F2E4D] text-white'
                   : 'border border-[#2F4838]/30 bg-[#E9F0EB] text-[#2F4838]'
               }`}
-              title="Open Artist Admin Studio"
+              title="Open Admin Panel"
             >
               <Lock className="h-3.5 w-3.5" />
-              <span>Admin Studio</span>
+              <span>Admin</span>
             </button>
           )}
         </nav>
@@ -135,16 +135,16 @@ export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProp
             {isOwnerSignedIn && (
               <button
                 type="button"
-                onClick={() => handleNav('studio')}
+                onClick={() => handleNav('admin')}
                 className={`cursor-pointer mt-1 flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-base font-medium transition-colors ${
-                  currentRoute === 'studio'
+                  currentRoute === 'admin'
                     ? 'bg-[#1F2E4D] text-white'
                     : 'border border-[#1F2E4D]/20 bg-white text-[#1F2E4D]'
                 }`}
               >
                 <span className="inline-flex items-center gap-2">
                   <Lock className="h-4 w-4" />
-                  Admin Studio
+                  Admin Panel
                 </span>
                 <span className="rounded-full bg-[#C69C3A]/20 px-2.5 py-0.5 text-xs font-semibold text-[#C69C3A]">
                   Signed in

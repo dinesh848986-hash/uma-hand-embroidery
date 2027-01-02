@@ -97,7 +97,8 @@ export const SEED_INQUIRIES: CustomInquiry[] = [
   {
     id: 'seed-inq-1',
     name: 'Ananya Sharma',
-    contact_info: '@ananya_reads',
+    contact_info: '+91 98765 43210 / @ananya_reads',
+    delivery_address: '14 Lotus Lane, Indiranagar, Bengaluru 560038',
     occasion: 'Anniversary Gift',
     preferred_colors: 'Royal Navy, Antique Gold, Floral Rose',
     hoop_size: '8-inch wooden hoop',

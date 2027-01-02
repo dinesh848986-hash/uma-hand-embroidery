@@ -12,23 +12,34 @@ import {
   createHoop,
   deleteHoop,
   fetchHoops,
-  getDemoSessionActive,
-  setDemoSessionActive,
+  getLocalAdminSessionActive,
+  restoreDefaultHoops,
+  setLocalAdminSessionActive,
   updateHoop,
 } from './lib/storage';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
-import type { AppRoute, Hoop, HoopInput, HoopStatus } from './types';
+import type { AppRoute, Hoop, HoopInput } from './types';
 
-function routeFromHash(): AppRoute {
+function routeFromLocation(): AppRoute {
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (path === 'admin' || path === 'studio') return 'admin';
+  if (path === 'gallery') return 'gallery';
+  if (path === 'order' || path === 'custom-order' || path === 'contact') return 'order';
+
   const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (hash === 'admin' || hash === 'studio') return 'admin';
   if (hash === 'gallery') return 'gallery';
   if (hash === 'order' || hash === 'custom-order' || hash === 'contact') return 'order';
-  if (hash === 'studio' || hash === 'admin') return 'studio';
   return 'home';
 }
 
+function pathForRoute(route: AppRoute): string {
+  if (route === 'home') return '/';
+  return `/${route}`;
+}
+
 export function App() {
-  const [route, setRoute] = useState<AppRoute>(() => routeFromHash());
+  const [route, setRoute] = useState<AppRoute>(() => routeFromLocation());
   const [hoops, setHoops] = useState<Hoop[]>([]);
   const [loadingHoops, setLoadingHoops] = useState(true);
 
@@ -52,19 +63,23 @@ export function App() {
 
   const navigate = useCallback((nextRoute: AppRoute) => {
     setRoute(nextRoute);
-    const targetHash = nextRoute === 'home' ? '#/' : `#/${nextRoute}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    const targetPath = pathForRoute(nextRoute);
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState({}, '', targetPath);
     }
   }, []);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(routeFromHash());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const syncRoute = () => setRoute(routeFromLocation());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
   }, []);
 
-  // Load initial hoops
+  // Load hoops from Supabase or mutable localStorage state
   const refreshHoops = useCallback(async () => {
     try {
       const data = await fetchHoops();
@@ -80,7 +95,7 @@ export function App() {
     refreshHoops();
   }, [refreshHoops]);
 
-  // Auth listener (Supabase or Local Preview session)
+  // Auth listener (Supabase Auth or fallback localStorage PIN session)
   useEffect(() => {
     if (isSupabaseConfigured && supabase) {
       supabase.auth.getSession().then(({ data }) => {
@@ -96,9 +111,9 @@ export function App() {
       return () => sub.subscription.unsubscribe();
     }
 
-    if (getDemoSessionActive()) {
+    if (getLocalAdminSessionActive()) {
       setIsSignedIn(true);
-      setUserEmail('Preview Artist Mode');
+      setUserEmail('Local Admin');
     }
   }, []);
 
@@ -127,13 +142,18 @@ export function App() {
   const handleDeleteHoop = async (id: string) => {
     await deleteHoop(id);
     setHoops((prev) => prev.filter((h) => h.id !== id));
-    showToast('Hoop removed from studio');
+    setSelectedHoop((current) => (current?.id === id ? null : current));
+    showToast('Hoop removed from gallery');
   };
 
-  const handleMoveStatus = async (hoop: Hoop, nextStatus: HoopStatus) => {
-    const updated = await updateHoop(hoop.id, { status: nextStatus });
-    setHoops((prev) => prev.map((h) => (h.id === hoop.id ? updated : h)));
-    showToast(`Moved "${hoop.title}" to ${nextStatus}`);
+  const handleRestoreDefaults = async () => {
+    try {
+      const restored = await restoreDefaultHoops();
+      setHoops(restored);
+      showToast('Sample hoops loaded into gallery');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not load sample hoops.');
+    }
   };
 
   const handleRequestSimilar = (hoop: Hoop) => {
@@ -146,11 +166,11 @@ export function App() {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
     } else {
-      setDemoSessionActive(false);
+      setLocalAdminSessionActive(false);
     }
     setIsSignedIn(false);
     setUserEmail(null);
-    if (route === 'studio') navigate('home');
+    if (route === 'admin') navigate('home');
     showToast('Switched to Visitor View');
   };
 
@@ -177,10 +197,10 @@ export function App() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('studio')}
+                onClick={() => navigate('admin')}
                 className="cursor-pointer rounded-full border border-white/25 px-3 py-1 font-medium text-white transition hover:bg-white/15"
               >
-                Studio
+                Admin Panel
               </button>
               <button
                 type="button"
@@ -243,7 +263,8 @@ export function App() {
             }}
             onOpenNewHoop={handleOpenNewHoop}
             onEditHoop={handleEditHoop}
-            onMoveHoopStatus={handleMoveStatus}
+            onDeleteHoop={handleDeleteHoop}
+            onRestoreDefaults={handleRestoreDefaults}
           />
         )}
       </main>
@@ -278,4 +299,3 @@ export function App() {
 }
 
 export default App;
-

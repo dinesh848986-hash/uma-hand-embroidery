@@ -60,14 +60,17 @@ export function Footer({ onNavigate }: FooterProps) {
             >
               Request a Custom Hoop
             </button>
-            <button
-              type="button"
-              onClick={() => handleNav('studio')}
+            <a
+              href="/admin"
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('admin');
+              }}
               className="cursor-pointer inline-flex w-fit items-center gap-1.5 text-[#BFD0C4] transition-colors hover:text-[#E6C572]"
             >
               <Lock className="h-3.5 w-3.5" />
-              Artist Studio (Private)
-            </button>
+              Admin
+            </a>
           </div>
 
           <div>

@@ -14,8 +14,10 @@ const STORAGE_KEYS = {
   hoops: 'uma_embroidery_hoops_v2',
   notes: 'uma_embroidery_encrypted_notes_v1',
   inquiries: 'uma_embroidery_inquiries_v1',
-  demoSession: 'uma_embroidery_demo_studio_session_v1',
+  adminSession: 'uma_embroidery_admin_session_v1',
 };
+
+const ADDRESS_MARKER = '\n\nDelivery Address: ';
 
 function readLocal<T>(key: string, fallback: T): T {
   try {
@@ -28,7 +30,11 @@ function readLocal<T>(key: string, fallback: T): T {
 }
 
 function writeLocal<T>(key: string, value: T): void {
-  localStorage.setItem(key, JSON.stringify(value));
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // ignore storage quota errors
+  }
 }
 
 function makeId(): string {
@@ -38,8 +44,49 @@ function makeId(): string {
   return `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
+function normalizeInquiryStatus(raw: string | null | undefined): InquiryStatus {
+  if (raw === 'In Progress' || raw === 'Replied' || raw === 'Booked') {
+    return 'In Progress';
+  }
+  if (raw === 'Completed' || raw === 'Archived') {
+    return 'Completed';
+  }
+  return 'New';
+}
+
+function normalizeInquiryRow(row: Record<string, unknown>): CustomInquiry {
+  let message = String(row.message ?? '');
+  let deliveryAddress = String(row.delivery_address ?? '').trim();
+
+  if (!deliveryAddress) {
+    const idx = message.lastIndexOf(ADDRESS_MARKER);
+    if (idx !== -1) {
+      deliveryAddress = message.slice(idx + ADDRESS_MARKER.length).trim();
+      message = message.slice(0, idx).trim();
+    }
+  }
+
+  return {
+    id: String(row.id ?? makeId()),
+    name: String(row.name ?? ''),
+    contact_info: String(row.contact_info ?? ''),
+    delivery_address: deliveryAddress,
+    occasion: String(row.occasion ?? 'Custom Gift'),
+    preferred_colors: String(row.preferred_colors ?? ''),
+    hoop_size: String(row.hoop_size ?? '6-inch wooden hoop'),
+    message,
+    status: normalizeInquiryStatus(typeof row.status === 'string' ? row.status : undefined),
+    created_at: String(row.created_at ?? new Date().toISOString()),
+  };
+}
+
+function isMissingColumnError(message: string, column: string): boolean {
+  const lower = message.toLowerCase();
+  return lower.includes(column.toLowerCase()) && (lower.includes('column') || lower.includes('schema cache'));
+}
+
 // -----------------------------------------------------------------------------
-// Hoops CRUD & Photo Upload
+// Hoops CRUD & Photo Upload (mutable in both localStorage and Supabase)
 // -----------------------------------------------------------------------------
 
 export async function fetchHoops(): Promise<Hoop[]> {
@@ -49,13 +96,15 @@ export async function fetchHoops(): Promise<Hoop[]> {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
-    return (data ?? []) as Hoop[];
+    const rows = (data ?? []) as Hoop[];
+    writeLocal(STORAGE_KEYS.hoops, rows);
+    return rows;
   }
 
   const local = readLocal<Hoop[] | null>(STORAGE_KEYS.hoops, null);
-  if (!local) {
+  if (local === null) {
     writeLocal(STORAGE_KEYS.hoops, SEED_HOOPS);
-    return SEED_HOOPS;
+    return [...SEED_HOOPS];
   }
   return local;
 }
@@ -71,7 +120,10 @@ export async function createHoop(input: HoopInput): Promise<Hoop> {
       .select('*')
       .single();
     if (error) throw new Error(error.message);
-    return data as Hoop;
+    const created = data as Hoop;
+    const cached = readLocal<Hoop[]>(STORAGE_KEYS.hoops, []);
+    writeLocal(STORAGE_KEYS.hoops, [created, ...cached.filter((h) => h.id !== created.id)]);
+    return created;
   }
 
   const newHoop: Hoop = {
@@ -105,7 +157,13 @@ export async function updateHoop(
       .select('*')
       .single();
     if (error) throw new Error(error.message);
-    return data as Hoop;
+    const updated = data as Hoop;
+    const cached = readLocal<Hoop[]>(STORAGE_KEYS.hoops, []);
+    writeLocal(
+      STORAGE_KEYS.hoops,
+      cached.map((item) => (item.id === id ? updated : item)),
+    );
+    return updated;
   }
 
   const existing = await fetchHoops();
@@ -132,6 +190,11 @@ export async function deleteHoop(id: string): Promise<void> {
   if (isSupabaseConfigured && supabase) {
     const { error } = await supabase.from('hoops').delete().eq('id', id);
     if (error) throw new Error(error.message);
+    const cached = readLocal<Hoop[]>(STORAGE_KEYS.hoops, []);
+    writeLocal(
+      STORAGE_KEYS.hoops,
+      cached.filter((item) => item.id !== id),
+    );
     return;
   }
 
@@ -140,6 +203,24 @@ export async function deleteHoop(id: string): Promise<void> {
     STORAGE_KEYS.hoops,
     existing.filter((item) => item.id !== id),
   );
+}
+
+export async function restoreDefaultHoops(): Promise<Hoop[]> {
+  if (isSupabaseConfigured && supabase) {
+    const rowsToInsert = SEED_HOOPS.map(({ id: _id, created_at: _c, updated_at: _u, ...rest }) => rest);
+    const { data, error } = await supabase
+      .from('hoops')
+      .insert(rowsToInsert)
+      .select('*');
+    if (error) throw new Error(error.message);
+    const inserted = (data ?? []) as Hoop[];
+    const all = await fetchHoops();
+    return all.length > 0 ? all : inserted;
+  }
+
+  const restored = SEED_HOOPS.map((h) => ({ ...h }));
+  writeLocal(STORAGE_KEYS.hoops, restored);
+  return restored;
 }
 
 export async function uploadHoopPhoto(file: File): Promise<string> {
@@ -167,25 +248,51 @@ export async function uploadHoopPhoto(file: File): Promise<string> {
 }
 
 // -----------------------------------------------------------------------------
-// Custom Inquiries
+// Custom Orders & Inquiries
 // -----------------------------------------------------------------------------
 
 export async function submitCustomInquiry(
   input: CustomInquiryInput,
 ): Promise<CustomInquiry> {
+  const cleanName = input.name.trim();
+  const cleanContact = input.contact_info.trim();
+  const cleanAddress = input.delivery_address.trim();
+  const cleanOccasion = input.occasion.trim() || 'Custom Gift';
+  const cleanColors = input.preferred_colors.trim();
+  const cleanSize = input.hoop_size.trim();
+  const cleanMessage = input.message.trim();
+
   if (isSupabaseConfigured && supabase) {
     const payload = {
-      name: input.name.trim(),
-      contact_info: input.contact_info.trim(),
-      occasion: input.occasion.trim() || 'Custom Gift',
-      preferred_colors: input.preferred_colors.trim(),
-      hoop_size: input.hoop_size.trim(),
-      message: input.message.trim(),
+      name: cleanName,
+      contact_info: cleanContact,
+      delivery_address: cleanAddress,
+      occasion: cleanOccasion,
+      preferred_colors: cleanColors,
+      hoop_size: cleanSize,
+      message: cleanMessage,
       status: 'New' as InquiryStatus,
     };
+
     // Insert without SELECT because public visitors cannot read custom_inquiries (RLS).
     const { error } = await supabase.from('custom_inquiries').insert(payload);
-    if (error) throw new Error(error.message);
+    if (error && isMissingColumnError(error.message, 'delivery_address')) {
+      const fallbackMessage = cleanAddress
+        ? `${cleanMessage}${ADDRESS_MARKER}${cleanAddress}`
+        : cleanMessage;
+      const { error: retryError } = await supabase.from('custom_inquiries').insert({
+        name: cleanName,
+        contact_info: cleanContact,
+        occasion: cleanOccasion,
+        preferred_colors: cleanColors,
+        hoop_size: cleanSize,
+        message: fallbackMessage,
+        status: 'New',
+      });
+      if (retryError) throw new Error(retryError.message);
+    } else if (error) {
+      throw new Error(error.message);
+    }
 
     return {
       id: makeId(),
@@ -196,17 +303,19 @@ export async function submitCustomInquiry(
 
   const created: CustomInquiry = {
     id: makeId(),
-    name: input.name.trim(),
-    contact_info: input.contact_info.trim(),
-    occasion: input.occasion.trim() || 'Custom Gift',
-    preferred_colors: input.preferred_colors.trim(),
-    hoop_size: input.hoop_size.trim(),
-    message: input.message.trim(),
+    name: cleanName,
+    contact_info: cleanContact,
+    delivery_address: cleanAddress,
+    occasion: cleanOccasion,
+    preferred_colors: cleanColors,
+    hoop_size: cleanSize,
+    message: cleanMessage,
     status: 'New',
     created_at: new Date().toISOString(),
   };
-  const existing = readLocal<CustomInquiry[]>(STORAGE_KEYS.inquiries, SEED_INQUIRIES);
-  writeLocal(STORAGE_KEYS.inquiries, [created, ...existing]);
+  const existing = readLocal<CustomInquiry[] | null>(STORAGE_KEYS.inquiries, null);
+  const base = existing === null ? [...SEED_INQUIRIES] : existing;
+  writeLocal(STORAGE_KEYS.inquiries, [created, ...base]);
   return created;
 }
 
@@ -217,15 +326,15 @@ export async function fetchCustomInquiries(): Promise<CustomInquiry[]> {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
-    return (data ?? []) as CustomInquiry[];
+    return (data ?? []).map((row) => normalizeInquiryRow(row as Record<string, unknown>));
   }
 
   const local = readLocal<CustomInquiry[] | null>(STORAGE_KEYS.inquiries, null);
-  if (!local) {
+  if (local === null) {
     writeLocal(STORAGE_KEYS.inquiries, SEED_INQUIRIES);
-    return SEED_INQUIRIES;
+    return [...SEED_INQUIRIES];
   }
-  return local;
+  return local.map((row) => normalizeInquiryRow(row as unknown as Record<string, unknown>));
 }
 
 export async function updateInquiryStatus(
@@ -237,6 +346,16 @@ export async function updateInquiryStatus(
       .from('custom_inquiries')
       .update({ status })
       .eq('id', id);
+    if (error && error.message.toLowerCase().includes('status_check')) {
+      const legacyStatus =
+        status === 'In Progress' ? 'Booked' : status === 'Completed' ? 'Archived' : 'New';
+      const { error: retryError } = await supabase
+        .from('custom_inquiries')
+        .update({ status: legacyStatus })
+        .eq('id', id);
+      if (retryError) throw new Error(retryError.message);
+      return;
+    }
     if (error) throw new Error(error.message);
     return;
   }
@@ -363,28 +482,22 @@ export async function deleteEncryptedNote(id: string): Promise<void> {
 }
 
 // -----------------------------------------------------------------------------
-// Local Gift Preview Demo Studio Session Helpers
+// Fallback Local Admin Session (persists in localStorage when Supabase is unset)
 // -----------------------------------------------------------------------------
 
-export function getDemoSessionActive(): boolean {
+export function getLocalAdminSessionActive(): boolean {
   try {
-    return sessionStorage.getItem(STORAGE_KEYS.demoSession) === 'true';
+    return localStorage.getItem(STORAGE_KEYS.adminSession) === 'true';
   } catch {
     return false;
   }
 }
 
-export function setDemoSessionActive(active: boolean): void {
+export function setLocalAdminSessionActive(active: boolean): void {
   try {
-    if (active) sessionStorage.setItem(STORAGE_KEYS.demoSession, 'true');
-    else sessionStorage.removeItem(STORAGE_KEYS.demoSession);
+    if (active) localStorage.setItem(STORAGE_KEYS.adminSession, 'true');
+    else localStorage.removeItem(STORAGE_KEYS.adminSession);
   } catch {
     // ignore storage errors
   }
 }
-
-export function resetLocalDemoHoops(): Hoop[] {
-  writeLocal(STORAGE_KEYS.hoops, SEED_HOOPS);
-  return SEED_HOOPS;
-}
-
