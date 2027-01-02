@@ -1,14 +1,11 @@
-import { Film, Plus, Search, X } from 'lucide-react';
+import { Film, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { HOOP_CATEGORIES, type Hoop, type HoopCategory } from '../types';
 import { HoopCard } from './HoopCard';
 
 interface GalleryPageProps {
   hoops: Hoop[];
-  isOwnerSignedIn: boolean;
   onSelectHoop: (hoop: Hoop) => void;
-  onOpenNewHoop?: () => void;
-  onEditHoop?: (hoop: Hoop) => void;
 }
 
 type FilterValue = 'All' | HoopCategory;
@@ -29,10 +26,7 @@ const INACTIVE_FILTER_STYLE: Record<FilterValue, string> = {
 
 export function GalleryPage({
   hoops,
-  isOwnerSignedIn,
   onSelectHoop,
-  onOpenNewHoop,
-  onEditHoop,
 }: GalleryPageProps) {
   const [activeFilter, setActiveFilter] = useState<FilterValue>('All');
   const [onlyReels, setOnlyReels] = useState(false);
@@ -84,17 +78,6 @@ export function GalleryPage({
             and linked Instagram Reels.
           </p>
         </div>
-
-        {isOwnerSignedIn && onOpenNewHoop && (
-          <button
-            type="button"
-            onClick={onOpenNewHoop}
-            className="cursor-pointer inline-flex w-fit items-center gap-2 rounded-full bg-[#2F4838] px-5 py-3 text-sm font-semibold text-[#FAF6F0] shadow-sm transition hover:bg-[#3D5B47]"
-          >
-            <Plus className="h-4 w-4" />
-            Add New Hoop
-          </button>
-        )}
       </div>
 
       {/* Filters & Search */}
@@ -187,8 +170,6 @@ export function GalleryPage({
               key={hoop.id}
               hoop={hoop}
               onSelect={onSelectHoop}
-              onEdit={isOwnerSignedIn ? onEditHoop : undefined}
-              showStatus={isOwnerSignedIn}
             />
           ))}
         </div>

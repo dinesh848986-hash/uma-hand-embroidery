@@ -7,7 +7,6 @@ interface HomePageProps {
   hoops: Hoop[];
   onNavigate: (route: AppRoute) => void;
   onSelectHoop: (hoop: Hoop) => void;
-  onEditHoop?: (hoop: Hoop) => void;
 }
 
 const STEPS = [
@@ -38,7 +37,6 @@ export function HomePage({
   hoops,
   onNavigate,
   onSelectHoop,
-  onEditHoop,
 }: HomePageProps) {
   const featured = hoops.filter((h) => h.featured).slice(0, 3);
   const displayFeatured = featured.length > 0 ? featured : hoops.slice(0, 3);
@@ -175,7 +173,6 @@ export function HomePage({
               key={hoop.id}
               hoop={hoop}
               onSelect={onSelectHoop}
-              onEdit={onEditHoop}
             />
           ))}
         </div>

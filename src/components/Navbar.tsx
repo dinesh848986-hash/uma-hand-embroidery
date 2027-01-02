@@ -1,4 +1,4 @@
-import { Instagram, Lock, Menu, X } from 'lucide-react';
+import { Instagram, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/supabase';
 import type { AppRoute } from '../types';
@@ -7,7 +7,6 @@ import { BrandMark } from './BrandMark';
 interface NavbarProps {
   currentRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
-  isOwnerSignedIn: boolean;
 }
 
 const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
@@ -16,7 +15,7 @@ const NAV_ITEMS: Array<{ route: AppRoute; label: string }> = [
   { route: 'order', label: 'Custom Order' },
 ];
 
-export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProps) {
+export function Navbar({ currentRoute, onNavigate }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleNav = (route: AppRoute) => {
@@ -70,22 +69,6 @@ export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProp
             <span className="hidden lg:inline">@{INSTAGRAM_HANDLE}</span>
             <span className="lg:hidden">Instagram</span>
           </a>
-
-          {isOwnerSignedIn && (
-            <button
-              type="button"
-              onClick={() => handleNav('admin')}
-              className={`cursor-pointer ml-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-all ${
-                currentRoute === 'admin'
-                  ? 'bg-[#1F2E4D] text-white'
-                  : 'border border-[#2F4838]/30 bg-[#E9F0EB] text-[#2F4838]'
-              }`}
-              title="Open Admin Panel"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              <span>Admin</span>
-            </button>
-          )}
         </nav>
 
         {/* Mobile actions */}
@@ -132,25 +115,6 @@ export function Navbar({ currentRoute, onNavigate, isOwnerSignedIn }: NavbarProp
                 </button>
               );
             })}
-            {isOwnerSignedIn && (
-              <button
-                type="button"
-                onClick={() => handleNav('admin')}
-                className={`cursor-pointer mt-1 flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-base font-medium transition-colors ${
-                  currentRoute === 'admin'
-                    ? 'bg-[#1F2E4D] text-white'
-                    : 'border border-[#1F2E4D]/20 bg-white text-[#1F2E4D]'
-                }`}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Lock className="h-4 w-4" />
-                  Admin Panel
-                </span>
-                <span className="rounded-full bg-[#C69C3A]/20 px-2.5 py-0.5 text-xs font-semibold text-[#C69C3A]">
-                  Signed in
-                </span>
-              </button>
-            )}
             <a
               href={INSTAGRAM_URL}
               target="_blank"
