@@ -11,8 +11,8 @@ import {
   createHoop,
   deleteHoop,
   fetchHoops,
-  getLocalAdminSessionActive,
   restoreDefaultHoops,
+  setLocalAdminSessionActive,
   updateHoop,
 } from './lib/storage';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -93,7 +93,7 @@ export function App() {
     refreshHoops();
   }, [refreshHoops]);
 
-  // Auth listener (Supabase Auth or fallback localStorage PIN session)
+  // Auth listener (Supabase Auth only; local admin mode ALWAYS prompts on every /admin entry)
   useEffect(() => {
     if (isSupabaseConfigured && supabase) {
       supabase.auth.getSession().then(({ data }) => {
@@ -109,11 +109,20 @@ export function App() {
       return () => sub.subscription.unsubscribe();
     }
 
-    if (getLocalAdminSessionActive()) {
-      setIsSignedIn(true);
-      setUserEmail('Local Admin');
-    }
+    // Clear any previously saved local session so /admin always asks for password.
+    setLocalAdminSessionActive(false);
+    setIsSignedIn(false);
+    setUserEmail(null);
   }, []);
+
+  // Re-lock local admin mode whenever leaving /admin so re-entering prompts immediately.
+  useEffect(() => {
+    if (!isSupabaseConfigured && route !== 'admin' && isSignedIn) {
+      setLocalAdminSessionActive(false);
+      setIsSignedIn(false);
+      setUserEmail(null);
+    }
+  }, [route, isSignedIn]);
 
   const handleOpenNewHoop = () => {
     setEditingHoop(null);

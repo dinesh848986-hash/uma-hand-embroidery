@@ -167,7 +167,6 @@ export function AdminStudioPage({
       const record = await hashPassword(localPasswordInput);
       setStoredAdminPasswordHash(record);
       setHasLocalPassword(true);
-      setLocalAdminSessionActive(true);
       setLocalPasswordInput('');
       setLocalConfirmInput('');
       onAuthChange(true, 'Local Admin');
@@ -193,7 +192,6 @@ export function AdminStudioPage({
         setAuthError('Incorrect password. Please try again.');
         return;
       }
-      setLocalAdminSessionActive(true);
       setLocalPasswordInput('');
       onAuthChange(true, 'Local Admin');
     } catch (err) {
@@ -329,6 +327,7 @@ export function AdminStudioPage({
                   id="admin-email"
                   type="email"
                   required
+                  autoFocus
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="uma@example.com"
@@ -383,6 +382,7 @@ export function AdminStudioPage({
                     id="admin-new-password"
                     type={showLocalPassword ? 'text' : 'password'}
                     required
+                    autoFocus
                     minLength={6}
                     value={localPasswordInput}
                     onChange={(e) => setLocalPasswordInput(e.target.value)}
@@ -455,6 +455,7 @@ export function AdminStudioPage({
                     id="admin-local-password"
                     type={showLocalPassword ? 'text' : 'password'}
                     required
+                    autoFocus
                     value={localPasswordInput}
                     onChange={(e) => setLocalPasswordInput(e.target.value)}
                     placeholder="Enter your password"
