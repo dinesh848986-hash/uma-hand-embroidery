@@ -133,3 +133,77 @@ export function getCryptoSpecSummary(): string {
   return 'AES-GCM 256-bit • PBKDF2-SHA256 (250,000 rounds) • Per-note 16B salt & 12B IV';
 }
 
+export interface PasswordHashRecord {
+  hash: string;
+  salt: string;
+}
+
+/**
+ * Derives a PBKDF2-HMAC-SHA256 password hash (250,000 rounds) with a random 16-byte salt.
+ * Used so the owner's local admin password is never stored in plaintext or source code.
+ */
+export async function hashPassword(password: string): Promise<PasswordHashRecord> {
+  if (!password || password.length < 6) {
+    throw new Error('Password must be at least 6 characters long.');
+  }
+  const subtle = ensureCryptoAvailable();
+  const salt = window.crypto.getRandomValues(new Uint8Array(new ArrayBuffer(SALT_BYTES)));
+  const keyMaterial = await subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits'],
+  );
+  const bits = await subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt,
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    256,
+  );
+  return {
+    hash: bytesToBase64(new Uint8Array(bits)),
+    salt: bytesToBase64(salt),
+  };
+}
+
+/**
+ * Verifies a password against a stored PBKDF2-SHA256 hash using constant-time comparison.
+ */
+export async function verifyPassword(
+  password: string,
+  stored: PasswordHashRecord,
+): Promise<boolean> {
+  const subtle = ensureCryptoAvailable();
+  const salt = base64ToBytes(stored.salt);
+  const expected = base64ToBytes(stored.hash);
+  const keyMaterial = await subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    { name: 'PBKDF2' },
+    false,
+    ['deriveBits'],
+  );
+  const bits = await subtle.deriveBits(
+    {
+      name: 'PBKDF2',
+      salt,
+      iterations: PBKDF2_ITERATIONS,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    256,
+  );
+  const actual = new Uint8Array(bits);
+  if (actual.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < actual.length; i++) {
+    diff |= actual[i] ^ expected[i];
+  }
+  return diff === 0;
+}
+

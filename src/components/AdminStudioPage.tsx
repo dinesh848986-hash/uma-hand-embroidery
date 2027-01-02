@@ -4,6 +4,7 @@ import {
   EyeOff,
   ExternalLink,
   Inbox,
+  KeyRound,
   Loader2,
   Lock,
   LogOut,
@@ -18,16 +19,18 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { hashPassword, verifyPassword } from '../lib/crypto';
 import { formatHoopPrice } from '../lib/instagram';
 import {
   deleteInquiry,
   fetchCustomInquiries,
+  getStoredAdminPasswordHash,
   setLocalAdminSessionActive,
+  setStoredAdminPasswordHash,
   updateInquiryStatus,
 } from '../lib/storage';
 import {
   isSupabaseConfigured,
-  LOCAL_ADMIN_PIN,
   supabase,
 } from '../lib/supabase';
 import {
@@ -81,9 +84,21 @@ export function AdminStudioPage({
   // Supabase Auth form
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  // Fallback PIN login form (used only when Supabase is not configured)
-  const [pinInput, setPinInput] = useState('');
-  const [showPin, setShowPin] = useState(false);
+  // Local PBKDF2-SHA256 password auth (used only when Supabase is not configured)
+  const [hasLocalPassword, setHasLocalPassword] = useState<boolean>(() =>
+    Boolean(getStoredAdminPasswordHash()),
+  );
+  const [localPasswordInput, setLocalPasswordInput] = useState('');
+  const [localConfirmInput, setLocalConfirmInput] = useState('');
+  const [showLocalPassword, setShowLocalPassword] = useState(false);
+
+  // Change password drawer (local mode only)
+  const [changePwOpen, setChangePwOpen] = useState(false);
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmNewPw, setConfirmNewPw] = useState('');
+  const [pwChangeMsg, setPwChangeMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [pwChanging, setPwChanging] = useState(false);
 
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -136,16 +151,92 @@ export function AdminStudioPage({
     }
   };
 
-  const handlePinLogin = (e: FormEvent) => {
+  const handleLocalSetup = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    if (pinInput.trim() !== LOCAL_ADMIN_PIN) {
-      setAuthError('Incorrect Admin PIN. Please try again.');
+    if (localPasswordInput.length < 6) {
+      setAuthError('Password must be at least 6 characters.');
       return;
     }
-    setLocalAdminSessionActive(true);
-    setPinInput('');
-    onAuthChange(true, 'Local Admin');
+    if (localPasswordInput !== localConfirmInput) {
+      setAuthError('Passwords do not match.');
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const record = await hashPassword(localPasswordInput);
+      setStoredAdminPasswordHash(record);
+      setHasLocalPassword(true);
+      setLocalAdminSessionActive(true);
+      setLocalPasswordInput('');
+      setLocalConfirmInput('');
+      onAuthChange(true, 'Local Admin');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Could not save password.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLocalLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    const stored = getStoredAdminPasswordHash();
+    if (!stored) {
+      setHasLocalPassword(false);
+      return;
+    }
+    setAuthLoading(true);
+    try {
+      const ok = await verifyPassword(localPasswordInput, stored);
+      if (!ok) {
+        setAuthError('Incorrect password. Please try again.');
+        return;
+      }
+      setLocalAdminSessionActive(true);
+      setLocalPasswordInput('');
+      onAuthChange(true, 'Local Admin');
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Verification failed.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleChangeLocalPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    setPwChangeMsg(null);
+    const stored = getStoredAdminPasswordHash();
+    if (!stored) return;
+    if (newPw.length < 6) {
+      setPwChangeMsg({ type: 'err', text: 'New password must be at least 6 characters.' });
+      return;
+    }
+    if (newPw !== confirmNewPw) {
+      setPwChangeMsg({ type: 'err', text: 'New passwords do not match.' });
+      return;
+    }
+    setPwChanging(true);
+    try {
+      const ok = await verifyPassword(currentPw, stored);
+      if (!ok) {
+        setPwChangeMsg({ type: 'err', text: 'Current password is incorrect.' });
+        return;
+      }
+      const next = await hashPassword(newPw);
+      setStoredAdminPasswordHash(next);
+      setCurrentPw('');
+      setNewPw('');
+      setConfirmNewPw('');
+      setPwChangeMsg({ type: 'ok', text: 'Admin password updated securely.' });
+    } catch (err) {
+      setPwChangeMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Could not update password.',
+      });
+    } finally {
+      setPwChanging(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -220,7 +311,9 @@ export function AdminStudioPage({
           <p className="mt-2 text-center text-sm leading-relaxed text-[#655C52]">
             {isSupabaseConfigured
               ? 'Sign in with your Supabase admin account to manage orders, gallery photos, and encrypted notes.'
-              : 'Enter your Admin PIN to manage orders, gallery photos, and private notes in this browser.'}
+              : hasLocalPassword
+                ? 'Enter your private admin password to unlock this panel.'
+                : 'Create your own private admin password. It is hashed with PBKDF2-SHA256 before saving — never stored in plain text.'}
           </p>
 
           {isSupabaseConfigured ? (
@@ -276,32 +369,104 @@ export function AdminStudioPage({
                 Sign In
               </button>
             </form>
-          ) : (
-            <form onSubmit={handlePinLogin} className="mt-6 space-y-4">
+          ) : !hasLocalPassword ? (
+            <form onSubmit={handleLocalSetup} className="mt-6 space-y-4">
               <div>
                 <label
-                  htmlFor="admin-pin"
+                  htmlFor="admin-new-password"
                   className="block text-xs font-semibold uppercase tracking-wider text-[#655C52]"
                 >
-                  Admin PIN
+                  Create Admin Password
                 </label>
                 <div className="relative mt-1">
                   <input
-                    id="admin-pin"
-                    type={showPin ? 'text' : 'password'}
+                    id="admin-new-password"
+                    type={showLocalPassword ? 'text' : 'password'}
                     required
-                    value={pinInput}
-                    onChange={(e) => setPinInput(e.target.value)}
-                    placeholder="Enter PIN"
+                    minLength={6}
+                    value={localPasswordInput}
+                    onChange={(e) => setLocalPasswordInput(e.target.value)}
+                    placeholder="At least 6 characters"
                     className="w-full rounded-2xl border border-[#EAE0D2] bg-[#FAF6F0] py-3 pl-4 pr-11 text-sm focus:border-[#C69C3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C69C3A]/20"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPin((p) => !p)}
+                    onClick={() => setShowLocalPassword((p) => !p)}
                     className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#655C52] hover:bg-[#EAE0D2]"
-                    aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+                    aria-label={showLocalPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showLocalPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-confirm-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#655C52]"
+                >
+                  Confirm Password
+                </label>
+                <input
+                  id="admin-confirm-password"
+                  type={showLocalPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  value={localConfirmInput}
+                  onChange={(e) => setLocalConfirmInput(e.target.value)}
+                  placeholder="Re-enter your password"
+                  className="mt-1 w-full rounded-2xl border border-[#EAE0D2] bg-[#FAF6F0] px-4 py-3 text-sm focus:border-[#C69C3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C69C3A]/20"
+                />
+              </div>
+
+              {authError && (
+                <p
+                  role="alert"
+                  className="rounded-xl bg-[#F7E8ED] px-3 py-2 text-xs font-medium text-[#9E3A58]"
+                >
+                  {authError}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2F4838] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3D5B47] disabled:opacity-60"
+              >
+                {authLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <KeyRound className="h-4 w-4" />
+                )}
+                Save Password &amp; Unlock
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleLocalLogin} className="mt-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-local-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#655C52]"
+                >
+                  Admin Password
+                </label>
+                <div className="relative mt-1">
+                  <input
+                    id="admin-local-password"
+                    type={showLocalPassword ? 'text' : 'password'}
+                    required
+                    value={localPasswordInput}
+                    onChange={(e) => setLocalPasswordInput(e.target.value)}
+                    placeholder="Enter your password"
+                    className="w-full rounded-2xl border border-[#EAE0D2] bg-[#FAF6F0] py-3 pl-4 pr-11 text-sm focus:border-[#C69C3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C69C3A]/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowLocalPassword((p) => !p)}
+                    className="cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#655C52] hover:bg-[#EAE0D2]"
+                    aria-label={showLocalPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showLocalPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
               </div>
@@ -317,9 +482,14 @@ export function AdminStudioPage({
 
               <button
                 type="submit"
-                className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2F4838] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3D5B47]"
+                disabled={authLoading}
+                className="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2F4838] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3D5B47] disabled:opacity-60"
               >
-                <Lock className="h-4 w-4" />
+                {authLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Lock className="h-4 w-4" />
+                )}
                 Unlock Admin Panel
               </button>
             </form>
@@ -387,6 +557,19 @@ export function AdminStudioPage({
             <Plus className="h-4 w-4" />
             Add Hoop Photo
           </button>
+          {!isSupabaseConfigured && (
+            <button
+              type="button"
+              onClick={() => {
+                setChangePwOpen((prev) => !prev);
+                setPwChangeMsg(null);
+              }}
+              className="cursor-pointer inline-flex items-center gap-1.5 rounded-full border border-[#EAE0D2] bg-white px-4 py-3 text-xs font-semibold text-[#1F2E4D] transition hover:bg-[#EEF1F6]"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              Change Password
+            </button>
+          )}
           <button
             type="button"
             onClick={handleSignOut}
@@ -397,6 +580,71 @@ export function AdminStudioPage({
           </button>
         </div>
       </div>
+
+      {changePwOpen && !isSupabaseConfigured && (
+        <form
+          onSubmit={handleChangeLocalPassword}
+          className="mt-5 grid gap-3 rounded-3xl border border-[#EAE0D2] bg-white p-5 sm:grid-cols-4 sm:items-end hoop-card-shadow"
+        >
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#655C52]">
+              Current Password
+            </label>
+            <input
+              type="password"
+              required
+              value={currentPw}
+              onChange={(e) => setCurrentPw(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-[#EAE0D2] bg-[#FAF6F0] px-3 py-2 text-xs focus:border-[#C69C3A] focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#655C52]">
+              New Password
+            </label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-[#EAE0D2] bg-[#FAF6F0] px-3 py-2 text-xs focus:border-[#C69C3A] focus:bg-white focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#655C52]">
+              Confirm New
+            </label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={confirmNewPw}
+              onChange={(e) => setConfirmNewPw(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-[#EAE0D2] bg-[#FAF6F0] px-3 py-2 text-xs focus:border-[#C69C3A] focus:bg-white focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={pwChanging}
+            className="cursor-pointer inline-flex items-center justify-center gap-1.5 rounded-full bg-[#1F2E4D] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2B3D63] disabled:opacity-60"
+          >
+            {pwChanging && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            Update Password
+          </button>
+          {pwChangeMsg && (
+            <p
+              className={`sm:col-span-4 rounded-xl px-3 py-2 text-xs font-medium ${
+                pwChangeMsg.type === 'ok'
+                  ? 'bg-[#E9F0EB] text-[#2F4838]'
+                  : 'bg-[#F7E8ED] text-[#9E3A58]'
+              }`}
+            >
+              {pwChangeMsg.text}
+            </p>
+          )}
+        </form>
+      )}
 
       {/* 3 Simple Tabs */}
       <div className="mt-7 flex gap-2 overflow-x-auto pb-1">

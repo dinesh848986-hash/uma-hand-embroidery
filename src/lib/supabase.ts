@@ -43,9 +43,6 @@ function createSafeSupabaseClient(): SupabaseClient | null {
 export const supabase: SupabaseClient | null = createSafeSupabaseClient();
 export const isSupabaseConfigured = Boolean(supabase);
 
-// Fallback PIN for local-only Admin login when Supabase is not configured.
-export const LOCAL_ADMIN_PIN = cleanEnv(import.meta.env.VITE_ADMIN_PIN) || '1628';
-
 export const INSTAGRAM_HANDLE =
   cleanEnv(import.meta.env.VITE_INSTAGRAM_HANDLE).replace(/^@/, '') ||
   'uma_hand_embroidery1628';

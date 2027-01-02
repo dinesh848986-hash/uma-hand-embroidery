@@ -9,6 +9,7 @@ import type {
   HoopStatus,
   InquiryStatus,
 } from '../types';
+import type { PasswordHashRecord } from './crypto';
 import { fileToCompressedBlob, fileToCompressedDataUrl } from './imageUtils';
 import { isSupabaseConfigured, supabase } from './supabase';
 
@@ -17,6 +18,7 @@ const STORAGE_KEYS = {
   notes: 'uma_embroidery_encrypted_notes_v1',
   inquiries: 'uma_embroidery_inquiries_v1',
   adminSession: 'uma_embroidery_admin_session_v1',
+  adminPasswordHash: 'uma_embroidery_admin_pw_v1',
 };
 
 const ADDRESS_MARKER = '\n\nDelivery Address: ';
@@ -546,4 +548,16 @@ export function setLocalAdminSessionActive(active: boolean): void {
   } catch {
     // ignore storage errors
   }
+}
+
+export function getStoredAdminPasswordHash(): PasswordHashRecord | null {
+  const parsed = readLocal<PasswordHashRecord | null>(STORAGE_KEYS.adminPasswordHash, null);
+  if (!parsed || typeof parsed.hash !== 'string' || typeof parsed.salt !== 'string') {
+    return null;
+  }
+  return parsed;
+}
+
+export function setStoredAdminPasswordHash(record: PasswordHashRecord): void {
+  writeLocal(STORAGE_KEYS.adminPasswordHash, record);
 }
