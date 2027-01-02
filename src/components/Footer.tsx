@@ -17,18 +17,25 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 md:grid-cols-3 md:items-start">
           <div>
-            <div className="inline-flex flex-col leading-none">
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-serif italic text-[28px] font-semibold tracking-[-0.02em] text-[#FAF6F0]">
-                  Uma
-                </span>
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E684A0]" aria-hidden="true" />
-              </div>
-              <div className="mt-1 flex items-center gap-2">
-                <span className="h-px w-4 bg-[#E6C572]" aria-hidden="true" />
-                <span className="text-[9px] font-medium uppercase tracking-[0.26em] text-[#D7E2DA]">
-                  Hand Embroidery
-                </span>
+            <div className="inline-flex items-center gap-3 leading-none">
+              <img
+                src="/images/uma-logo.png"
+                alt="Uma Hand Embroidery logo"
+                className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-[#E6C572]/60 shadow-sm"
+              />
+              <div className="inline-flex flex-col leading-none">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-serif italic text-[28px] font-semibold tracking-[-0.02em] text-[#FAF6F0]">
+                    Uma
+                  </span>
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E684A0]" aria-hidden="true" />
+                </div>
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="h-px w-4 bg-[#E6C572]" aria-hidden="true" />
+                  <span className="text-[9px] font-medium uppercase tracking-[0.24em] text-[#D7E2DA]">
+                    Hand Embroidery
+                  </span>
+                </div>
               </div>
             </div>
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#D7E2DA]">
