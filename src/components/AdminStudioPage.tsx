@@ -322,13 +322,6 @@ export function AdminStudioPage({
                 <Lock className="h-4 w-4" />
                 Unlock Admin Panel
               </button>
-
-              <p className="text-center text-[11px] leading-relaxed text-[#7D7368]">
-                Saved in browser storage (Supabase env vars not set). Default PIN:{' '}
-                <code className="rounded bg-[#FAF6F0] px-1.5 py-0.5 font-semibold text-[#1F2E4D]">
-                  {LOCAL_ADMIN_PIN === '1628' ? '1628' : 'VITE_ADMIN_PIN'}
-                </code>
-              </p>
             </form>
           )}
         </div>
