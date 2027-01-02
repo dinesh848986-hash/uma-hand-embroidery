@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
+  formatHoopPrice,
   normalizeExternalUrl,
   parseInstagramEmbedUrl,
   parseThreadColors,
@@ -53,6 +54,7 @@ export function HoopDetailModal({
   if (!hoop) return null;
 
   const swatches = parseThreadColors(hoop.colors_used);
+  const priceLabel = formatHoopPrice(hoop.price);
   const reelLink = normalizeExternalUrl(hoop.instagram_reel_url);
   const embedUrl = parseInstagramEmbedUrl(hoop.instagram_reel_url);
 
@@ -140,6 +142,15 @@ export function HoopDetailModal({
             <h2 className="mt-3 font-serif text-2xl sm:text-3xl font-semibold leading-tight text-[#1F2E4D]">
               {hoop.title}
             </h2>
+
+            {priceLabel && (
+              <p className="mt-2 inline-flex items-baseline gap-2">
+                <span className="font-serif text-2xl font-semibold text-[#2F4838]">
+                  {priceLabel}
+                </span>
+                <span className="text-xs text-[#7D7368]">Hand-stitched to order</span>
+              </p>
+            )}
 
             {hoop.description && (
               <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#655C52]">

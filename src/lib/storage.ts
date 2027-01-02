@@ -4,14 +4,16 @@ import type {
   CustomInquiryInput,
   EncryptedNoteRow,
   Hoop,
+  HoopCategory,
   HoopInput,
+  HoopStatus,
   InquiryStatus,
 } from '../types';
 import { fileToCompressedBlob, fileToCompressedDataUrl } from './imageUtils';
 import { isSupabaseConfigured, supabase } from './supabase';
 
 const STORAGE_KEYS = {
-  hoops: 'uma_embroidery_hoops_v2',
+  hoops: 'uma_embroidery_hoops_v3',
   notes: 'uma_embroidery_encrypted_notes_v1',
   inquiries: 'uma_embroidery_inquiries_v1',
   adminSession: 'uma_embroidery_admin_session_v1',
@@ -42,6 +44,32 @@ function makeId(): string {
     return crypto.randomUUID();
   }
   return `id-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function normalizeHoopCategory(raw: string | null | undefined): HoopCategory {
+  if (raw === 'Lotus' || raw === 'Lotus & Traditional') return 'Lotus';
+  if (raw === 'Traditional') return 'Traditional';
+  if (raw === 'Custom Gift' || raw === 'Custom Gifts') return 'Custom Gift';
+  return 'Floral';
+}
+
+function normalizeHoopStatus(raw: string | null | undefined): HoopStatus {
+  if (raw === 'Idea' || raw === 'Tracing' || raw === 'Stitching' || raw === 'Poster') {
+    return raw;
+  }
+  return 'Ready';
+}
+
+function normalizeHoopRow(row: Hoop): Hoop {
+  return {
+    ...row,
+    category: normalizeHoopCategory(row.category),
+    status: normalizeHoopStatus(row.status),
+    price:
+      row.price !== null && row.price !== undefined && !Number.isNaN(Number(row.price))
+        ? Number(row.price)
+        : null,
+  };
 }
 
 function normalizeInquiryStatus(raw: string | null | undefined): InquiryStatus {
@@ -96,7 +124,7 @@ export async function fetchHoops(): Promise<Hoop[]> {
       .select('*')
       .order('created_at', { ascending: false });
     if (error) throw new Error(error.message);
-    const rows = (data ?? []) as Hoop[];
+    const rows = ((data ?? []) as Hoop[]).map(normalizeHoopRow);
     writeLocal(STORAGE_KEYS.hoops, rows);
     return rows;
   }
@@ -106,21 +134,30 @@ export async function fetchHoops(): Promise<Hoop[]> {
     writeLocal(STORAGE_KEYS.hoops, SEED_HOOPS);
     return [...SEED_HOOPS];
   }
-  return local;
+  return local.map(normalizeHoopRow);
 }
 
 export async function createHoop(input: HoopInput): Promise<Hoop> {
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    const payload = {
+      ...input,
+      instagram_reel_url: input.instagram_reel_url?.trim() || null,
+    };
+    let result = await supabase
       .from('hoops')
-      .insert({
-        ...input,
-        instagram_reel_url: input.instagram_reel_url?.trim() || null,
-      })
+      .insert(payload)
       .select('*')
       .single();
-    if (error) throw new Error(error.message);
-    const created = data as Hoop;
+    if (result.error && isMissingColumnError(result.error.message, 'price')) {
+      const { price: _p, ...withoutPrice } = payload;
+      result = await supabase
+        .from('hoops')
+        .insert(withoutPrice)
+        .select('*')
+        .single();
+    }
+    if (result.error) throw new Error(result.error.message);
+    const created = normalizeHoopRow(result.data as Hoop);
     const cached = readLocal<Hoop[]>(STORAGE_KEYS.hoops, []);
     writeLocal(STORAGE_KEYS.hoops, [created, ...cached.filter((h) => h.id !== created.id)]);
     return created;
@@ -150,14 +187,23 @@ export async function updateHoop(
         ? { instagram_reel_url: patch.instagram_reel_url?.trim() || null }
         : {}),
     };
-    const { data, error } = await supabase
+    let result = await supabase
       .from('hoops')
       .update(payload)
       .eq('id', id)
       .select('*')
       .single();
-    if (error) throw new Error(error.message);
-    const updated = data as Hoop;
+    if (result.error && isMissingColumnError(result.error.message, 'price')) {
+      const { price: _p, ...withoutPrice } = payload;
+      result = await supabase
+        .from('hoops')
+        .update(withoutPrice)
+        .eq('id', id)
+        .select('*')
+        .single();
+    }
+    if (result.error) throw new Error(result.error.message);
+    const updated = normalizeHoopRow(result.data as Hoop);
     const cached = readLocal<Hoop[]>(STORAGE_KEYS.hoops, []);
     writeLocal(
       STORAGE_KEYS.hoops,

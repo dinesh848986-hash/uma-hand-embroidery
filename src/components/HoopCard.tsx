@@ -1,5 +1,5 @@
 import { Film, Pencil } from 'lucide-react';
-import { parseThreadColors } from '../lib/instagram';
+import { formatHoopPrice, parseThreadColors } from '../lib/instagram';
 import type { Hoop, HoopStatus } from '../types';
 
 interface HoopCardProps {
@@ -13,7 +13,8 @@ const STATUS_BADGE: Record<HoopStatus, string> = {
   Idea: 'bg-[#F6EFE0] text-[#8E6B1E]',
   Tracing: 'bg-[#EEF1F6] text-[#1F2E4D]',
   Stitching: 'bg-[#F7E8ED] text-[#A84362]',
-  'Ready / Posted': 'bg-[#E9F0EB] text-[#2F4838]',
+  Ready: 'bg-[#E9F0EB] text-[#2F4838]',
+  Poster: 'bg-[#F6EFE0] text-[#6B5014]',
 };
 
 const CATEGORY_STYLE: Record<Hoop['category'], { pill: string; bar: string }> = {
@@ -21,11 +22,15 @@ const CATEGORY_STYLE: Record<Hoop['category'], { pill: string; bar: string }> = 
     pill: 'bg-[#F8E5EC] text-[#A83E5F]',
     bar: 'bg-[#C95A7A]',
   },
-  'Lotus & Traditional': {
+  Lotus: {
     pill: 'bg-[#E8ECF4] text-[#1F2E4D]',
+    bar: 'bg-[#1F2E4D]',
+  },
+  Traditional: {
+    pill: 'bg-[#F7EFE0] text-[#8E6B1E]',
     bar: 'bg-[#C69C3A]',
   },
-  'Custom Gifts': {
+  'Custom Gift': {
     pill: 'bg-[#E5EFE8] text-[#2F4838]',
     bar: 'bg-[#2F4838]',
   },
@@ -35,6 +40,7 @@ export function HoopCard({ hoop, onSelect, onEdit, showStatus = false }: HoopCar
   const swatches = parseThreadColors(hoop.colors_used).slice(0, 4);
   const hasReel = Boolean(hoop.instagram_reel_url?.trim());
   const catStyle = CATEGORY_STYLE[hoop.category];
+  const priceLabel = formatHoopPrice(hoop.price);
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-[#EAE0D2]/90 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D9CBB6] hover:shadow-[0_14px_34px_rgba(43,38,32,0.1)]">
@@ -84,13 +90,17 @@ export function HoopCard({ hoop, onSelect, onEdit, showStatus = false }: HoopCar
           <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-[0.04em] uppercase ${catStyle.pill}`}>
             {hoop.category}
           </span>
-          {showStatus && (
+          {showStatus ? (
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${STATUS_BADGE[hoop.status]}`}
             >
               {hoop.status}
             </span>
-          )}
+          ) : priceLabel ? (
+            <span className="text-sm font-semibold text-[#2F4838]">
+              {priceLabel}
+            </span>
+          ) : null}
         </div>
 
         <button

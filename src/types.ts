@@ -1,6 +1,6 @@
-export type HoopCategory = 'Floral' | 'Lotus & Traditional' | 'Custom Gifts';
+export type HoopCategory = 'Floral' | 'Lotus' | 'Traditional' | 'Custom Gift';
 
-export type HoopStatus = 'Idea' | 'Tracing' | 'Stitching' | 'Ready / Posted';
+export type HoopStatus = 'Idea' | 'Tracing' | 'Stitching' | 'Ready' | 'Poster';
 
 export type InquiryStatus = 'New' | 'In Progress' | 'Completed';
 
@@ -17,6 +17,7 @@ export interface Hoop {
   colors_used: string;
   description: string;
   status: HoopStatus;
+  price?: number | null;
   featured: boolean;
   created_at: string;
   updated_at?: string;
@@ -32,6 +33,7 @@ export interface HoopInput {
   colors_used: string;
   description: string;
   status: HoopStatus;
+  price?: number | null;
   featured: boolean;
 }
 
@@ -90,33 +92,33 @@ export const INQUIRY_STATUSES: InquiryStatus[] = [
 
 export const HOOP_CATEGORIES: HoopCategory[] = [
   'Floral',
-  'Lotus & Traditional',
-  'Custom Gifts',
+  'Lotus',
+  'Traditional',
+  'Custom Gift',
 ];
 
 export const HOOP_STATUSES: HoopStatus[] = [
   'Idea',
   'Tracing',
   'Stitching',
-  'Ready / Posted',
+  'Ready',
+  'Poster',
 ];
 
 export const HOOP_SIZES = [
-  '4-inch mini hoop',
+  '4-inch wooden hoop',
   '6-inch wooden hoop',
-  '7-inch bamboo hoop',
+  '7-inch wooden hoop',
   '8-inch wooden hoop',
   '10-inch wooden hoop',
-  'Custom / Gift Set',
 ];
 
 export const FABRIC_TYPES = [
   'Raw Ivory Cotton Linen',
+  'Warm White Cotton',
+  'Natural Handloom',
+  'Deep / Royal Cotton',
   'Natural Oatmeal Linen',
-  'Royal Navy Cotton Linen',
   'Deep Forest Green Cotton',
   'Warm Cream Duck Canvas',
-  'White Organic Cotton',
-  'Handloom Khadi Linen',
 ];
-

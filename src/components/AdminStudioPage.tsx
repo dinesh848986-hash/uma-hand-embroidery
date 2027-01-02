@@ -18,6 +18,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
+import { formatHoopPrice } from '../lib/instagram';
 import {
   deleteInquiry,
   fetchCustomInquiries,
@@ -655,6 +656,7 @@ export function AdminStudioPage({
                         </h3>
                         <p className="mt-1 truncate text-[11px] text-[#655C52]">
                           {hoop.hoop_size}
+                          {formatHoopPrice(hoop.price) ? ` · ${formatHoopPrice(hoop.price)}` : ''}
                         </p>
                         {hoop.instagram_reel_url && (
                           <a

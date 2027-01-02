@@ -37,23 +37,36 @@ export function normalizeExternalUrl(rawUrl?: string | null): string | null {
 }
 
 const COLOR_MAP: Array<{ keywords: string[]; hex: string }> = [
+  { keywords: ['crimson', 'maroon', 'ruby', 'deep red', 'red'], hex: '#B82534' },
+  { keywords: ['deep rose', 'berry', 'magenta', 'fuchsia'], hex: '#A92F67' },
   { keywords: ['rose', 'blush', 'pink', 'peony', 'mauve', 'lotus pink'], hex: '#C95A7A' },
-  { keywords: ['dusty pink', 'soft pink'], hex: '#D989A0' },
-  { keywords: ['deep rose', 'berry', 'magenta'], hex: '#9E3A58' },
+  { keywords: ['dusty pink', 'soft pink', 'dusty rose'], hex: '#C57B8E' },
+  { keywords: ['charcoal', 'black', 'ink'], hex: '#2B2B2E' },
   { keywords: ['forest', 'emerald', 'pine', 'deep green'], hex: '#2F4838' },
-  { keywords: ['sage', 'eucalyptus', 'olive', 'leaf', 'green'], hex: '#6F8A72' },
-  { keywords: ['navy', 'royal', 'indigo', 'midnight'], hex: '#1F2E4D' },
-  { keywords: ['sky', 'blue', 'powder'], hex: '#6C84A8' },
-  { keywords: ['gold', 'antique gold', 'zari', 'mustard', 'ochre'], hex: '#C69C3A' },
+  { keywords: ['olive', 'moss', 'sage', 'eucalyptus', 'leaf', 'green'], hex: '#637A3D' },
+  { keywords: ['navy', 'royal blue', 'royal', 'indigo', 'midnight'], hex: '#1F2E4D' },
+  { keywords: ['sky', 'blue', 'powder', 'cobalt'], hex: '#3B6CB7' },
+  { keywords: ['marigold', 'yellow', 'sunburst'], hex: '#E3A11E' },
+  { keywords: ['gold', 'antique gold', 'zari', 'mustard', 'ochre', 'soft gold'], hex: '#C69C3A' },
   { keywords: ['cream', 'ivory', 'linen', 'white', 'pearl', 'ecru'], hex: '#EFE7DA' },
-  { keywords: ['terracotta', 'rust', 'copper', 'peach', 'coral'], hex: '#C8785B' },
-  { keywords: ['lavender', 'lilac', 'plum', 'purple'], hex: '#8874A3' },
-  { keywords: ['brown', 'walnut', 'wood', 'chestnut'], hex: '#6E4F3A' },
+  { keywords: ['terracotta', 'rust', 'copper', 'peach', 'coral'], hex: '#B65A38' },
+  { keywords: ['deep purple', 'royal purple', 'violet', 'purple'], hex: '#6E2A8F' },
+  { keywords: ['lavender', 'lilac', 'plum'], hex: '#9A67B8' },
+  { keywords: ['espresso', 'brown', 'walnut', 'wood', 'chestnut'], hex: '#5A3A28' },
 ];
 
 export interface ThreadSwatch {
   name: string;
   hex: string;
+}
+
+export function formatHoopPrice(price?: number | null): string | null {
+  if (price === null || price === undefined || Number.isNaN(Number(price))) {
+    return null;
+  }
+  const numeric = Number(price);
+  if (numeric <= 0) return null;
+  return `₹${numeric.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 }
 
 export function parseThreadColors(colorsUsed: string): ThreadSwatch[] {

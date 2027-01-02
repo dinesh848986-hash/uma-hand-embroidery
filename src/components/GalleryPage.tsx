@@ -13,15 +13,17 @@ type FilterValue = 'All' | HoopCategory;
 const ACTIVE_FILTER_STYLE: Record<FilterValue, string> = {
   All: 'bg-[#1F2E4D] text-[#FAF6F0] shadow-sm',
   Floral: 'bg-[#C95A7A] text-white shadow-sm',
-  'Lotus & Traditional': 'bg-[#C69C3A] text-[#1F2E4D] shadow-sm',
-  'Custom Gifts': 'bg-[#2F4838] text-[#FAF6F0] shadow-sm',
+  Lotus: 'bg-[#1F2E4D] text-[#E6C572] shadow-sm',
+  Traditional: 'bg-[#C69C3A] text-[#1F2E4D] shadow-sm',
+  'Custom Gift': 'bg-[#2F4838] text-[#FAF6F0] shadow-sm',
 };
 
 const INACTIVE_FILTER_STYLE: Record<FilterValue, string> = {
   All: 'bg-[#EEF1F6] text-[#1F2E4D] hover:bg-[#E1E7F0]',
   Floral: 'bg-[#F8E7ED] text-[#A83E5F] hover:bg-[#F3D8E2]',
-  'Lotus & Traditional': 'bg-[#F7EFE0] text-[#8E6B1E] hover:bg-[#EFE2C8]',
-  'Custom Gifts': 'bg-[#E7F0EA] text-[#2F4838] hover:bg-[#D8E7DD]',
+  Lotus: 'bg-[#E8ECF4] text-[#1F2E4D] hover:bg-[#DCE3F0]',
+  Traditional: 'bg-[#F7EFE0] text-[#8E6B1E] hover:bg-[#EFE2C8]',
+  'Custom Gift': 'bg-[#E7F0EA] text-[#2F4838] hover:bg-[#D8E7DD]',
 };
 
 export function GalleryPage({
@@ -36,11 +38,14 @@ export function GalleryPage({
     const map: Record<FilterValue, number> = {
       All: hoops.length,
       Floral: 0,
-      'Lotus & Traditional': 0,
-      'Custom Gifts': 0,
+      Lotus: 0,
+      Traditional: 0,
+      'Custom Gift': 0,
     };
     hoops.forEach((h) => {
-      map[h.category] += 1;
+      if (map[h.category] !== undefined) {
+        map[h.category] += 1;
+      }
     });
     return map;
   }, [hoops]);

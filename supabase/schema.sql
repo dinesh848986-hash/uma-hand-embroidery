@@ -56,15 +56,16 @@ $$;
 create table if not exists public.hoops (
   id uuid primary key default gen_random_uuid(),
   title text not null,
-  category text not null check (category in ('Floral', 'Lotus & Traditional', 'Custom Gifts')),
+  category text not null check (category in ('Floral', 'Lotus', 'Traditional', 'Custom Gift')),
   image_url text not null,
   instagram_reel_url text,
   hoop_size text not null default '6-inch wooden hoop',
-  fabric_type text not null default 'Cotton Linen',
+  fabric_type text not null default 'Raw Ivory Cotton Linen',
   colors_used text not null default '',
   description text not null default '',
-  status text not null default 'Ready / Posted'
-    check (status in ('Idea', 'Tracing', 'Stitching', 'Ready / Posted')),
+  status text not null default 'Ready'
+    check (status in ('Idea', 'Tracing', 'Stitching', 'Ready', 'Poster')),
+  price numeric(10, 2),
   featured boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -260,7 +261,22 @@ create policy "Only studio owner can delete hoop photos"
 -- if this site is strictly for one artist!
 --
 -- UPGRADING AN EXISTING DATABASE?
--- Run these lines in SQL Editor to add delivery_address and new order statuses:
+-- Run these lines in SQL Editor to update hoops categories/statuses and inquiries:
+--
+--   alter table public.hoops drop constraint if exists hoops_category_check;
+--   update public.hoops set category = 'Lotus' where category = 'Lotus & Traditional';
+--   update public.hoops set category = 'Custom Gift' where category = 'Custom Gifts';
+--   alter table public.hoops
+--     add constraint hoops_category_check
+--     check (category in ('Floral', 'Lotus', 'Traditional', 'Custom Gift'));
+--
+--   alter table public.hoops drop constraint if exists hoops_status_check;
+--   update public.hoops set status = 'Ready' where status = 'Ready / Posted';
+--   alter table public.hoops
+--     add constraint hoops_status_check
+--     check (status in ('Idea', 'Tracing', 'Stitching', 'Ready', 'Poster'));
+--   alter table public.hoops
+--     add column if not exists price numeric(10, 2);
 --
 --   alter table public.custom_inquiries
 --     add column if not exists delivery_address text not null default '';

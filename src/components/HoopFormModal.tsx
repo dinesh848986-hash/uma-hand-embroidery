@@ -37,7 +37,8 @@ export function HoopFormModal({
   const [fabricType, setFabricType] = useState('Raw Ivory Cotton Linen');
   const [colorsUsed, setColorsUsed] = useState('');
   const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<HoopStatus>('Stitching');
+  const [status, setStatus] = useState<HoopStatus>('Ready');
+  const [price, setPrice] = useState('');
   const [featured, setFeatured] = useState(false);
 
   const [uploading, setUploading] = useState(false);
@@ -58,6 +59,11 @@ export function HoopFormModal({
       setColorsUsed(editingHoop.colors_used);
       setDescription(editingHoop.description);
       setStatus(editingHoop.status);
+      setPrice(
+        editingHoop.price !== null && editingHoop.price !== undefined
+          ? String(editingHoop.price)
+          : '',
+      );
       setFeatured(editingHoop.featured);
     } else {
       setTitle('');
@@ -68,7 +74,8 @@ export function HoopFormModal({
       setFabricType('Raw Ivory Cotton Linen');
       setColorsUsed('');
       setDescription('');
-      setStatus('Stitching');
+      setStatus('Ready');
+      setPrice('');
       setFeatured(false);
     }
   }, [open, editingHoop]);
@@ -124,6 +131,7 @@ export function HoopFormModal({
           colors_used: colorsUsed.trim(),
           description: description.trim(),
           status,
+          price: price.trim() ? Number(price.trim()) : null,
           featured,
         },
         editingHoop?.id,
@@ -327,7 +335,22 @@ export function HoopFormModal({
               </datalist>
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#655C52]">
+                Fair Price (₹ INR)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="e.g. 999"
+                className="mt-1 w-full rounded-2xl border border-[#EAE0D2] bg-white px-4 py-2.5 text-sm focus:border-[#C69C3A] focus:outline-none"
+              />
+            </div>
+
+            <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#655C52]">
                 Thread Color Notes (comma-separated)
               </label>
